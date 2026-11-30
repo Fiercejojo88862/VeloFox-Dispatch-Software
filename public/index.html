@@ -379,27 +379,6 @@
     }
     /* ---------- stats band ---------- */
 
-    .quote-bar-section { margin-bottom: 44px; }
-    .quote-bar {
-      margin: 0 auto;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-left: 2px solid var(--accent);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 24px;
-      max-width: 700px;
-    }
-    .quote-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
-    .quote-title { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
-    .quote-sub { margin: 6px 0 16px; font-size: 14px; color: var(--muted); max-width: 52ch; }
-    .quote-bar__form { display: grid; gap: 10px; }
-    .quote-bar__form input, .quote-bar__form select {
-      font: inherit; padding: 11px 13px; border: 1px solid var(--line-strong);
-      background: var(--bg); color: var(--text); border-radius: 6px;
-    }
-    .quote-bar__form input:focus, .quote-bar__form select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px rgba(197, 160, 89, 0.35); }
-
     .pricing-section { margin-bottom: 44px; }
     .pricing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .pricing-card {
@@ -681,28 +660,6 @@
         <li><strong>1 – 16</strong> <span data-i18n="hero.fact.passengers">Passengers</span></li>
         <li><strong data-i18n="hero.fact.chauffeurStrong">chauffeur-driven</strong> <span data-i18n="hero.fact.chauffeur">Sedan to limousine</span></li>
       </ul>
-    </div>
-  </section>
-
-
-
-  <section class="quote-bar-section" aria-labelledby="quote-heading">
-    <div class="quote-bar">
-      <span class="quote-eyebrow">Quick quote, no login needed</span>
-      <h2 class="quote-title" id="quote-heading">Where are you headed?</h2>
-      <p class="quote-sub">Pickup, drop-off and time. We prefill your booking form with the route.</p>
-      <form class="quote-bar__form" action="/booking.html" method="get">
-        <input name="pickup" type="text" placeholder="Pickup address" required aria-label="Pickup address">
-        <input name="dropoff" type="text" placeholder="Drop-off address" required aria-label="Drop-off address">
-        <input name="pickupDateTime" type="datetime-local" required aria-label="Pickup date and time">
-        <select name="vehicle" aria-label="Vehicle class">
-          <option value="sedan">Sedan, up to 3 passengers</option>
-          <option value="suv" selected>SUV, up to 6 passengers</option>
-          <option value="sprinter">Sprinter, up to 15 passengers</option>
-          <option value="limousine">Stretch limousine, up to 16 passengers</option>
-        </select>
-        <button type="submit" class="btn btn-primary">Get a quote →</button>
-      </form>
     </div>
   </section>
 
