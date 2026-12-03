@@ -368,7 +368,7 @@ test('dispatcher roster shows fleet status and supports drag-to-assign', () => {
   assert.match(server, /app\.get\('\/api\/fleet\/roster', requireApiRole\('dispatcher'\)/);
   assert.match(server, /status = 'on_trip'/);
   assert.match(server, /shiftEnd: lastPickup \? /);
-  assert.match(server, /reporting: Boolean\(latestByDriver\.get\(driver\.id\)\)/);
+  assert.match(server, /reporting: !gpsStale\(latestByDriver\.get\(driver\.id\)\)/);
 
   const dash = fs.readFileSync(path.join(ROOT, 'public', 'dashboard.html'), 'utf8');
   assert.match(dash, /id="roster" class="roster-strip"/);

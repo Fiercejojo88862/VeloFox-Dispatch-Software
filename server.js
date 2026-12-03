@@ -68,6 +68,8 @@ const BOOKING_STATUSES = [
   'cancelled',
 ];
 const TERMINAL_STATUSES = new Set(['dropped_off', 'completed', 'cancelled']);
+const GPS_STALE_MS = 60_000;
+const DISPATCH_REMINDER_MS = 2 * 60 * 60 * 1000;
 const ACTIVE_BOOKING_STATUSES = new Set(['assigned', 'en_route', 'arrived', 'passenger_aboard']);
 const STATUS_TRANSITIONS = {
   pending: new Set(['confirmed', 'cancelled']),
@@ -2011,6 +2013,55 @@ app.post('/api/fleet/ping', requireApiRole('dispatcher'), async (req, res) => {
   res.status(201).json({ pinged, at: new Date().toISOString() });
 });
 
+function gpsStale(fix) {
+  if (!fix || !fix.recordedAt) return true;
+  const recordedAt = Date.parse(fix.recordedAt);
+  if (Number.isNaN(recordedAt)) return true;
+  return Date.now() - recordedAt > GPS_STALE_MS;
+}
+
+function dispatchReminders(bookings, now = Date.now()) {
+  return bookings.filter((booking) => {
+    if (!['pending', 'confirmed'].includes(booking.status)) return false;
+    const pickup = Date.parse(booking.pickupDateTime);
+    if (Number.isNaN(pickup)) return false;
+    if (pickup < now - 5 * 60_000) return false;
+    return pickup - now <= DISPATCH_REMINDER_MS;
+  });
+}
+
+app.get('/api/dispatch/reminders', requireApiRole('dispatcher'), async (req, res) => {
+  const bookings = await repo.listBookings();
+  const reminders = dispatchReminders(bookings).map((booking) => ({
+    id: booking.id,
+    confirmationCode: booking.confirmationCode,
+    clientName: booking.clientName,
+    pickupDateTime: booking.pickupDateTime,
+    pickupLocation: booking.pickupLocation,
+    dropoffLocation: booking.dropoffLocation,
+    status: booking.status,
+    verificationStatus: booking.verificationStatus,
+    driverId: booking.driverId,
+    minutesToPickup: Math.round((Date.parse(booking.pickupDateTime) - Date.now()) / 60_000),
+  }));
+  res.json({ generatedAt: new Date().toISOString(), withinMinutes: DISPATCH_REMINDER_MS / 60_000, reminders });
+});
+
+app.post('/api/dispatch/reminders/notify', requireApiRole('dispatcher'), async (req, res) => {
+  const bookings = dispatchReminders(await repo.listBookings());
+  const lines = bookings.map((booking) => {
+    const minutes = Math.round((Date.parse(booking.pickupDateTime) - Date.now()) / 60_000);
+    return `${booking.confirmationCode || booking.id.slice(0, 8)} · ${booking.clientName || 'Guest'} · ${booking.pickupLocation} → ${booking.dropoffLocation} · pickup in ${Math.max(0, minutes)} min · ${booking.verificationStatus || 'unreviewed'} · ${booking.status}`;
+  });
+  await sendEmail(
+    req.authUser.email,
+    `VeloFox: ${bookings.length} ride${bookings.length === 1 ? '' : 's'} need attention in 2 hours`,
+    ['Two-hour dispatch reminder', '', ...lines, '', 'Review pending rides in dispatch.'].join('\n'),
+  );
+  await audit(req, 'dispatch.reminders_notified', null, { count: bookings.length });
+  res.json({ sent: true, count: bookings.length });
+});
+
 app.get('/api/telemetry', requireApiRole('dispatcher'), async (req, res) => {
   const [latestByDriver, activeTripRows, totalPings] = await Promise.all([
     repo.latestTelemetryByDriver(),
@@ -2031,6 +2082,10 @@ app.get('/api/telemetry', requireApiRole('dispatcher'), async (req, res) => {
           heading: fix.heading,
           speed: fix.speed,
           recordedAt: fix.recordedAt,
+          stale: gpsStale(fix),
+          staleForMinutes: fix.recordedAt
+            ? Math.max(0, Math.round((Date.now() - Date.parse(fix.recordedAt)) / 60_000))
+            : null,
         }
         : null,
     };
@@ -2077,7 +2132,8 @@ app.get('/api/fleet/roster', requireApiRole('dispatcher'), async (req, res) => {
       vehicle: current?.assignedVehicle || null,
       vehicleClass: current?.vehicleType || null,
       shiftEnd: lastPickup ? new Date(lastPickup + 60 * 60 * 1000).toISOString() : null,
-      reporting: Boolean(latestByDriver.get(driver.id)),
+      reporting: !gpsStale(latestByDriver.get(driver.id)),
+      gpsStale: gpsStale(latestByDriver.get(driver.id)),
       tripId: current?.id || null,
     };
   });
