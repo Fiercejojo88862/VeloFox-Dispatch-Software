@@ -2397,6 +2397,29 @@ app.post('/api/bookings', async (req, res) => {
 // Public, read-only passenger tracking. Possession of the unguessable token is
 // the credential, so the payload is deliberately limited to what a passenger
 // would see on their own confirmation screen.
+// Guests who lose the confirmation screen can recover their tracking link with
+// the confirmation code plus the email the ride was booked under.
+app.post('/api/track/lookup', async (req, res) => {
+  if (!consumeBookingQuota(req)) {
+    return res.status(429).json({ error: 'Too many lookups. Try again in a few minutes.' });
+  }
+  const code = typeof req.body?.confirmationCode === 'string'
+    ? req.body.confirmationCode.trim().toUpperCase()
+    : '';
+  const email = normalizeEmail(req.body?.email);
+  if (!/^VF-[A-Z0-9]{6}$/.test(code) || !isNonEmptyString(email, 254)) {
+    return res.status(400).json({ error: 'Enter the confirmation code from your email and the booking email address.' });
+  }
+  const booking = await repo.findBookingByConfirmationCode(code);
+  if (!booking || normalizeEmail(booking.clientEmail) !== email) {
+    return res.status(404).json({ error: 'No ride matches that code and email.' });
+  }
+  if (!booking.trackingToken) {
+    return res.status(410).json({ error: 'That ride no longer has a tracking link. Contact dispatch.' });
+  }
+  res.json({ trackingToken: booking.trackingToken, confirmationCode: booking.confirmationCode });
+});
+
 app.get('/api/track/:token', async (req, res) => {
   const booking = await repo.findBookingByTrackingToken(req.params.token);
   if (!booking) return res.status(404).json({ error: 'Tracking link is invalid or has expired.' });

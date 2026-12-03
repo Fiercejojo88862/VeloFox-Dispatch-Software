@@ -23,6 +23,14 @@
     dd { margin: 0; font-size: 14px; }
     .error { color: #e0a6a6; }
     a { color: var(--accent); }
+    form { display: grid; gap: 12px; margin-top: 14px; }
+    form[hidden] { display: none; }
+    label { display: block; margin-bottom: 5px; font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    input { width: 100%; padding: 11px 12px; border: 1px solid #33302a; border-radius: 2px; background: #0f0f0f; color: var(--text); font: inherit; }
+    input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    button { appearance: none; border: 1px solid var(--accent); background: var(--accent); color: #0b0b0b; font: inherit; font-weight: 600; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; padding: 11px 16px; border-radius: 2px; cursor: pointer; }
+    button:disabled { opacity: 0.6; cursor: progress; }
+    .lookup-note { margin: 0; color: var(--muted); font-size: 13px; }
   </style>
 </head>
 <body>
@@ -31,6 +39,19 @@
     <h1>Ride status</h1>
     <div id="status" class="status" hidden></div>
     <dl id="details"></dl>
+    <form id="lookup-form" hidden novalidate>
+      <p class="lookup-note">Enter the code from your confirmation and the email used to book.</p>
+      <div>
+        <label for="confirmationCode">Confirmation code</label>
+        <input id="confirmationCode" name="confirmationCode" type="text" maxlength="12" placeholder="VF-AB12CD" autocomplete="off" required>
+      </div>
+      <div>
+        <label for="email">Booking email</label>
+        <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+      </div>
+      <p id="lookup-status" class="lookup-note" role="status"></p>
+      <button id="lookup-submit" type="submit">Find my ride</button>
+    </form>
   </main>
   <script>
     (function () {
@@ -38,6 +59,9 @@
       const token = new URLSearchParams(window.location.search).get('t');
       const statusEl = document.getElementById('status');
       const details = document.getElementById('details');
+      const lookupForm = document.getElementById('lookup-form');
+      const lookupStatus = document.getElementById('lookup-status');
+      const lookupSubmit = document.getElementById('lookup-submit');
 
       function row(label, value) {
         if (value == null || value === '') return;
@@ -51,8 +75,33 @@
       }
 
       if (!token) {
-        details.textContent = 'This tracking link is missing its token.';
-        details.className = 'error';
+        lookupForm.hidden = false;
+        lookupForm.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          lookupStatus.className = 'lookup-note';
+          lookupStatus.textContent = '';
+          lookupSubmit.disabled = true;
+          try {
+            const response = await fetch('/api/track/lookup', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                confirmationCode: document.getElementById('confirmationCode').value.trim(),
+                email: document.getElementById('email').value.trim(),
+              }),
+            });
+            const data = await response.json().catch(() => null);
+            if (!response.ok || !data?.trackingToken) {
+              throw new Error((data && data.error) || `Lookup failed (HTTP ${response.status}).`);
+            }
+            window.location.replace(`/track.html?t=${encodeURIComponent(data.trackingToken)}`);
+          } catch (error) {
+            lookupStatus.className = 'lookup-note error';
+            lookupStatus.textContent = error.message;
+          } finally {
+            lookupSubmit.disabled = false;
+          }
+        });
         return;
       }
 

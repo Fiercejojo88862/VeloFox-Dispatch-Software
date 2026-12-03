@@ -112,6 +112,21 @@ test('the tracking payload never exposes internal booking fields', () => {
   assert.doesNotMatch(route, /clientEmail|clientPhone|pricing|riskFlags|idempotencyKey/);
 });
 
+test('guests can recover a tracking link with code and booking email', () => {
+  const server = read('server.js');
+  const route = server.slice(
+    server.indexOf("app.post('/api/track/lookup'"),
+    server.indexOf("app.get('/api/track/:token'"),
+  );
+  assert.match(route, /findBookingByConfirmationCode/);
+  assert.match(route, /normalizeEmail\(booking\.clientEmail\) !== email/);
+  assert.match(route, /No ride matches that code and email/);
+
+  const page = read('public', 'track.html');
+  assert.match(page, /id="lookup-form"/);
+  assert.match(page, /\/api\/track\/lookup/);
+});
+
 test('public lead capture validates and stores the enquiry', () => {
   const server = read('server.js');
   const route = server.slice(server.indexOf("app.post('/api/leads'"));
