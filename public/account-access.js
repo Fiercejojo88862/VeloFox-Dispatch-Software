@@ -1,7 +1,25 @@
 'use strict';
 
 const role = document.body.dataset.role;
-const destination = role === 'dispatcher' ? '/dashboard.html' : '/client.html';
+
+// Auth redirects send signed-out users to a login page with ?next=<original
+// URL>. Honor that destination after sign-in, falling back to the role default.
+function safeNext(value) {
+  if (typeof value !== 'string') return null;
+  const candidate = value.trim();
+  if (!candidate.startsWith('/') || candidate.startsWith('//') || candidate.startsWith('/\\')) return null;
+  try {
+    const url = new URL(candidate, window.location.origin);
+    if (url.origin !== window.location.origin) return null;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return null;
+  }
+}
+
+const requested = safeNext(new URLSearchParams(window.location.search).get('next'));
+const fallbackDestination = role === 'dispatcher' ? '/dashboard.html' : '/client.html';
+const destination = requested || fallbackDestination;
 const tabs = document.querySelectorAll('[data-tab]');
 const views = document.querySelectorAll('[data-view]');
 
