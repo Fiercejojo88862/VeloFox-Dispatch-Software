@@ -37,7 +37,7 @@
     main { max-width: 1100px; margin: 0 auto; padding: clamp(28px, 4vw, 52px) clamp(16px, 3.4vw, 44px) 80px; }
     .eyebrow { display: block; margin-bottom: 10px; font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); line-height: 1.2; }
     .section-head { max-width: 62ch; margin-top: clamp(8px, 1.2vw, 16px); margin-bottom: clamp(30px, 4vw, 44px); padding-top: clamp(6px, 1vw, 12px); }
-    .section-head h2 { margin: 0 0 12px; font-size: clamp(26px, 4vw, 38px); font-weight: 500; line-height: 1.18; letter-spacing: -0.02em; }
+    .section-head h1 { margin: 0 0 12px; font-size: clamp(26px, 4vw, 38px); font-weight: 500; line-height: 1.18; letter-spacing: -0.02em; }
     .section-head p { margin: 0; font-size: 15px; color: var(--muted); }
     .pricing-section { margin-bottom: 24px; }
     .pricing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -59,9 +59,10 @@
     @media (max-width: 1080px) { .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pricing-card--featured { grid-column: 1 / -1; } }
     @media (max-width: 720px) { .pricing-grid { grid-template-columns: minmax(0, 1fr); } }
   </style>
+  <link rel="stylesheet" href="/premium.css">
   <link rel="stylesheet" href="/header.css">
 </head>
-<body>
+<body class="page-pricing">
   <header class="topbar">
     <a class="brand" href="/" title="VeloFox Dispatch home">
       <div class="mark" aria-hidden="true"><img class="topbar-logo" src="/images/VeloFox.png" alt="VeloFox"></div>

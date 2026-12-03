@@ -42,6 +42,7 @@ html[data-theme="light"] body::after {
 .page-home .fleet-head h2,
 .page-booking .fleet-head h2,
 .page-home .section-head h2,
+.page-pricing .section-head h1,
 .intro h1,
 .auth-card h2,
 .driver-panel h2,
@@ -49,6 +50,12 @@ html[data-theme="light"] body::after {
   font-family: var(--font-display);
   font-weight: 400;
   letter-spacing: -0.012em;
+}
+
+.page-pricing .section-head h1 {
+  margin: 0 0 12px;
+  font-size: clamp(26px, 4vw, 38px);
+  line-height: 1.18;
 }
 
 .page-home .hero-lux h1 {
