@@ -57,6 +57,16 @@
     .meta-item { min-height:76px; padding:14px 18px; background:var(--card); }
     .meta-label { margin-bottom:5px; color:#706e69; font-size:9px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
     .meta-value { color:#d8d3ca; font-size:13px; font-weight:650; }
+    .receipt { display:grid; gap:7px; padding:16px 19px; border-top:1px solid var(--line); }
+    .receipt-row { display:flex; justify-content:space-between; gap:14px; color:var(--muted); font-size:12px; }
+    .receipt-row strong, .receipt-total { color:var(--text); font-weight:700; }
+    .receipt-total { display:flex; justify-content:space-between; border-top:1px solid var(--line); padding-top:8px; margin-top:2px; font-size:14px; }
+    .trip-actions { display:flex; gap:10px; flex-wrap:wrap; padding:15px 19px; border-top:1px solid var(--line); }
+    .trip-action { display:inline-flex; align-items:center; padding:9px 13px; border:1px solid #343434; border-radius:8px; color:var(--text); background:var(--raised); font-size:11px; font-weight:700; letter-spacing:.04em; text-decoration:none; cursor:pointer; }
+    .trip-action:hover { border-color:var(--gold); color:var(--gold-bright); }
+    .trip-action--danger { margin-left:auto; border-color:rgba(218,98,98,.45); color:#e0a6a6; background:transparent; }
+    .trip-action--danger:hover { border-color:var(--red); color:#ffd0d0; }
+    .trip-action:disabled { opacity:.55; cursor:wait; }
     .review { padding:18px; border-top:1px solid var(--line); background:#111; }
     .review h3 { margin-bottom:5px; font:400 20px Georgia,serif; }
     .review-copy { margin-bottom:14px; color:var(--muted); font-size:12px; }
@@ -123,7 +133,10 @@
     const feedbackForm = document.getElementById('feedback-form');
     const feedbackStatus = document.getElementById('feedback-status');
     const dateFormatter = new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'});
+    const moneyFormatter = new Intl.NumberFormat(undefined,{style:'currency',currency:'USD'});
     const statusLabels = { pending:'Pending',confirmed:'Confirmed',assigned:'Assigned',en_route:'On Route',arrived:'On Location',passenger_aboard:'POB',dropped_off:'Dropped Off',completed:'Completed',cancelled:'Cancelled' };
+
+    function fare(cents){return moneyFormatter.format((Number(cents)||0)/100);}
 
     async function request(url,options={}) {
       const response=await fetch(url,{headers:{'Content-Type':'application/json'},...options});
@@ -156,9 +169,56 @@
       form.append(stars,textarea,submit,status);form.addEventListener('submit',(event)=>{event.preventDefault();void submitReview(trip,form,status);});wrap.append(form);return wrap;
     }
 
+    function receiptBlock(trip){
+      const pricing=trip.pricing||{};
+      const wrap=el('div','receipt');
+      const add=(label,value,strong)=>{
+        if(value==null)return;
+        const row=el('div',strong?'receipt-total':'receipt-row');
+        row.append(el('span','',label),strong?el('strong','',value):el('strong','',value));
+        wrap.append(row);
+      };
+      add('Base fare',fare(pricing.baseRateCents));
+      add('Gratuity',fare(pricing.gratuityCents));
+      if(pricing.depositCents)add('Deposit',fare(pricing.depositCents));
+      add('Total',fare(pricing.totalCents||pricing.fareCents),true);
+      return wrap;
+    }
+
+    async function cancelTrip(trip,button,status){
+      if(!window.confirm('Cancel this trip? Dispatch will be notified.'))return;
+      button.disabled=true;status.className='message';status.textContent='';
+      try{
+        await request(`/api/client/trips/${encodeURIComponent(trip.id)}/cancel`,{method:'POST'});
+        status.classList.add('success');status.textContent='Trip cancelled. Dispatch has been notified.';
+        window.setTimeout(loadTrips,600);
+      }catch(error){status.classList.add('error');status.textContent=error.message;button.disabled=false;}
+    }
+
+    function actionsBlock(trip){
+      const wrap=el('div','trip-actions');
+      if(trip.trackingToken){
+        const link=el('a','trip-action','Track this ride →');
+        link.href=`/track.html?t=${encodeURIComponent(trip.trackingToken)}`;
+        wrap.append(link);
+      }
+      if(['pending','confirmed'].includes(trip.status)){
+        const status=el('p','message');status.setAttribute('role','status');
+        const button=el('button','trip-action trip-action--danger','Cancel trip');
+        button.type='button';button.addEventListener('click',()=>{void cancelTrip(trip,button,status);});
+        wrap.append(button,status);
+      }
+      return wrap.children.length?wrap:null;
+    }
+
     function tripCard(trip){
-      const card=el('article','trip');const head=el('div','trip-head');const left=el('div');left.append(el('div','trip-date',dateFormatter.format(new Date(trip.pickupDateTime))),el('div','trip-id',`Ride ${String(trip.id).slice(0,8)}`));head.append(left,el('span','status',statusLabels[trip.status]||trip.status));
-      const route=el('div','route');route.append(stop('Pickup',trip.pickupLocation),stop('Drop-off',trip.dropoffLocation));const details=el('div','meta');details.append(meta('Driver',trip.driverName),meta('Vehicle',trip.assignedVehicle||trip.vehicleType),meta('Luggage',trip.luggageNotes||'None requested'),meta('Amenities',[trip.beverageRequest,trip.specialRequests].filter(Boolean).join(' · ')||'None requested'));card.append(head,route,details);if(trip.status==='completed')card.append(reviewBlock(trip));return card;
+      const card=el('article','trip');const head=el('div','trip-head');const left=el('div');
+      left.append(el('div','trip-date',dateFormatter.format(new Date(trip.pickupDateTime))),el('div','trip-id',`${trip.confirmationCode||`Ride ${String(trip.id).slice(0,8)}`} · ${trip.tripType==='hourly'?'Hourly':trip.tripType==='round_trip'?'Round trip':trip.tripType==='multi_stop'?'Multi-stop':'Point to point'}`));
+      head.append(left,el('span','status',statusLabels[trip.status]||trip.status));
+      const route=el('div','route');route.append(stop('Pickup',trip.pickupLocation),stop('Drop-off',trip.dropoffLocation));const details=el('div','meta');details.append(meta('Driver',trip.driverName),meta('Vehicle',trip.assignedVehicle||trip.vehicleType),meta('Luggage',[trip.luggageCount?`${trip.luggageCount} large suitcases`:null,trip.luggageNotes].filter(Boolean).join(' · ')||'None requested'),meta('Amenities',[trip.beverageRequest,trip.specialRequests,trip.flightNumber?`Flight ${trip.flightNumber}`:null].filter(Boolean).join(' · ')||'None requested'));card.append(head,route,details);
+      const actions=actionsBlock(trip);if(actions)card.append(actions);
+      if(trip.status==='completed'){card.append(receiptBlock(trip),reviewBlock(trip));}
+      return card;
     }
 
     async function loadTrips(){

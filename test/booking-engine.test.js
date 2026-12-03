@@ -177,8 +177,33 @@ test('booking form exposes the new trip detail controls', () => {
   }
   assert.match(html, /Idempotency-Key/);
   assert.match(html, /\/track\.html\?t=/);
+  assert.match(html, /Live demo — every portal runs on synthetic data/);
   assert.equal(
     validateBooking(baseBooking()).value.pricing.baseRateCents,
     pricing.VEHICLE_BASE_RATES_CENTS.suv,
   );
+});
+
+test('clients can cancel their own open trip and see a receipt', () => {
+  const server = read('server.js');
+  const route = server.slice(
+    server.indexOf("app.post('/api/client/trips/:id/cancel'"),
+    server.indexOf("app.post('/api/client/trips/:id/review'"),
+  );
+  assert.match(route, /requireApiRole\('client'\)/);
+  assert.match(route, /booking\.clientEmail !== req\.authUser\.email/);
+  assert.match(route, /'client_cancelled'/);
+
+  const client = read('public', 'client.html');
+  assert.match(client, /\/cancel`/);
+  assert.match(client, /receiptBlock/);
+  assert.match(client, /trip\.trackingToken/);
+});
+
+test('chauffeur portal queues status updates while offline', () => {
+  const driver = read('public', 'driver.html');
+  assert.match(driver, /OFFLINE_QUEUE_KEY/);
+  assert.match(driver, /flushOfflineQueue/);
+  assert.match(driver, /addEventListener\('online'/);
+  assert.match(driver, /Stale ·/);
 });

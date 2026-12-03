@@ -1946,6 +1946,23 @@ app.get('/api/client/trips', requireApiRole('client'), async (req, res) => {
   res.json({ user: publicUser(req.authUser), trips });
 });
 
+app.post('/api/client/trips/:id/cancel', requireApiRole('client'), async (req, res) => {
+  const booking = await repo.getBooking(req.params.id);
+  if (!booking || booking.clientEmail !== req.authUser.email) {
+    return res.status(404).json({ error: 'Trip was not found.' });
+  }
+  if (!['pending', 'confirmed'].includes(booking.status)) {
+    return res.status(409).json({ error: 'This trip can no longer be cancelled online. Call dispatch.' });
+  }
+  const updated = await repo.updateBooking(booking.id, {
+    status: 'cancelled',
+    cancellationReason: 'client_cancelled',
+  });
+  await audit(req, 'booking.client_cancelled', booking.id, { hadDriver: Boolean(booking.driverId) });
+  await sendClientRideEmail(updated, 'cancelled');
+  res.json(updated);
+});
+
 app.post('/api/client/trips/:id/review', requireApiRole('client'), async (req, res) => {
   const booking = await repo.getBooking(req.params.id);
   if (!booking || booking.clientEmail !== req.authUser.email) {

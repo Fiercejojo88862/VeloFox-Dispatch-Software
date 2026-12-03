@@ -551,3 +551,37 @@ test('service windows include travel time and turnaround', () => {
   assert.ok(window);
   assert.ok(window.end > window.start + 90 * 60 * 1000);
 });
+
+test('conflict checks reserve a deadhead run between different addresses', () => {
+  const { deadheadMinutes, DEADHEAD_AIRPORT_MINUTES } = require('../lib/dispatch');
+  assert.equal(deadheadMinutes(
+    { dropoffLocation: 'The Peninsula, Midtown' },
+    { pickupLocation: 'the peninsula,  midtown' },
+  ), 5);
+  assert.equal(deadheadMinutes(
+    { dropoffLocation: 'Newark Penn Station' },
+    { pickupLocation: 'Teterboro Airport (TEB)' },
+  ), DEADHEAD_AIRPORT_MINUTES);
+  assert.ok(DEADHEAD_AIRPORT_MINUTES > 20);
+
+  const earlier = {
+    id: '33333333-3333-3333-3333-333333333333',
+    status: 'confirmed',
+    pickupDateTime: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+    dropoffLocation: 'Newark Penn Station',
+    driverId: 'VF-1001',
+  };
+  const later = {
+    id: '44444444-4444-4444-4444-444444444444',
+    status: 'assigned',
+    pickupDateTime: new Date(Date.now() + 160 * 60 * 1000).toISOString(),
+    pickupLocation: 'Teterboro Airport (TEB)',
+    driverId: 'VF-1001',
+  };
+  // 100 minutes apart is not enough for a 90-minute ride, turnaround, and the
+  // airport deadhead run.
+  assert.equal(findConflicts([earlier], later, { driverId: 'VF-1001', excludeId: later.id }).length, 1);
+
+  const roomy = { ...later, pickupDateTime: new Date(Date.now() + 240 * 60 * 1000).toISOString() };
+  assert.equal(findConflicts([earlier], roomy, { driverId: 'VF-1001', excludeId: roomy.id }).length, 0);
+});

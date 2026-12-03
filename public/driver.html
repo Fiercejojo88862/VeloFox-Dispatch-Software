@@ -838,6 +838,71 @@
       return data;
     }
 
+    /* ------------------------- offline status queue ------------------------- */
+
+    const OFFLINE_QUEUE_KEY = 'velofoxOfflineStatusQueue';
+
+    function readOfflineQueue() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writeOfflineQueue(queue) {
+      try { localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue)); } catch { /* storage blocked */ }
+    }
+
+    function queueOfflineStatus(bookingId, status) {
+      const queue = readOfflineQueue();
+      const existing = queue.findIndex((item) => item.bookingId === bookingId);
+      const entry = { bookingId, status, queuedAt: new Date().toISOString() };
+      if (existing >= 0) queue[existing] = entry;
+      else queue.push(entry);
+      writeOfflineQueue(queue);
+    }
+
+    async function flushOfflineQueue() {
+      const queue = readOfflineQueue();
+      if (queue.length === 0 || !navigator.onLine) return;
+      const remaining = [];
+      for (const item of queue) {
+        try {
+          await request(`${API_BOOKINGS}/${encodeURIComponent(item.bookingId)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: item.status }),
+          });
+        } catch (error) {
+          if (error instanceof TypeError || !navigator.onLine) remaining.push(item);
+        }
+      }
+      writeOfflineQueue(remaining);
+      if (remaining.length === 0) {
+        showToast('Offline updates synced with dispatch.');
+        await loadManifest({ quiet: true });
+      }
+    }
+
+    window.addEventListener('online', () => {
+      setConnection('api', 'online', 'Connected');
+      void flushOfflineQueue();
+      void loadManifest({ quiet: true });
+    });
+    window.addEventListener('offline', () => setConnection('api', 'error', 'Offline'));
+
+    // A chauffeur whose GPS stops reporting should see it, rather than assume
+    // dispatch can still follow the car.
+    window.setInterval(() => {
+      if (!lastTelemetrySentAt) return;
+      const staleFor = Date.now() - lastTelemetrySentAt;
+      if (staleFor > 60_000) {
+        const minutes = Math.max(1, Math.round(staleFor / 60_000));
+        setConnection('gps', 'warning', `Stale · ${minutes} min`);
+      }
+    }, 20_000);
+
     function formatDate(value) {
       const timestamp = Date.parse(value);
       return Number.isNaN(timestamp) ? 'Time to be confirmed' : dateFormatter.format(timestamp);
@@ -904,7 +969,13 @@
         }
       } catch (error) {
         window.VeloFoxAudio?.play('error');
-        showToast(error.message, true);
+        if (error instanceof TypeError || !navigator.onLine) {
+          queueOfflineStatus(bookingId, status);
+          showToast('Offline — status saved. It syncs automatically when you reconnect.');
+          setConnection('api', 'error', 'Offline · queued');
+        } else {
+          showToast(error.message, true);
+        }
         button.disabled = false;
       }
     }
@@ -1088,6 +1159,7 @@
         renderManifest();
         renderSpecs();
         if (latestPosition) void streamTelemetry(latestPosition, true);
+        void flushOfflineQueue();
       } catch (error) {
         setConnection('api', 'error', 'Offline');
         manifestEl.setAttribute('aria-busy', 'false');
