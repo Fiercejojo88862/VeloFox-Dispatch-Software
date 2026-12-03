@@ -9,6 +9,7 @@ const db = require('./lib/db');
 const repo = require('./lib/repository');
 const textFilter = require('./lib/text-filter');
 const rideVerification = require('./lib/ride-verification');
+const { sendGmail } = require('./lib/gmail');
 
 const app = express();
 
@@ -521,7 +522,21 @@ async function sendLeadEmail(lead) {
     'Message:',
     lead.message || '—',
   ];
-  await sendEmail(LEAD_NOTIFICATION_TO, `Demo request — ${lead.company || lead.name}`, lines.join('\n'));
+  const subject = `Demo request — ${lead.company || lead.name}`;
+  const text = lines.join('\n');
+  const user = process.env.GMAIL_USER;
+  const password = process.env.GMAIL_APP_PASSWORD;
+  if (user || password) {
+    try {
+      const to = process.env.LEADS_EMAIL;
+      if (!user || !password || !to) throw new Error('Gmail demo email settings are incomplete');
+      await sendGmail({ user, password, to, subject, text });
+    } catch (error) {
+      console.error('[leads] Gmail notification failed:', error.message);
+    }
+    return;
+  }
+  await sendEmail(LEAD_NOTIFICATION_TO, subject, text);
 }
 
 async function sendDriverJobEmail(booking) {
