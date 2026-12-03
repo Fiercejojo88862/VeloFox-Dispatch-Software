@@ -57,6 +57,7 @@
     .footer a:hover { color: var(--accent); }
     @media (max-width: 820px) { main { grid-template-columns: minmax(0, 1fr); } .row { grid-template-columns: minmax(0, 1fr); } }
   </style>
+  <link rel="stylesheet" href="/header.css">
 </head>
 <body>
   <header class="topbar">
@@ -68,13 +69,13 @@
       </div>
     </a>
     <div class="topbar-actions">
-      <nav class="topbar-nav" aria-label="Primary">
-        <a class="nav-link" href="/#software">The platform</a>
-        <a class="nav-link" href="/pricing.html">Pricing</a>
-        <a class="nav-link" href="/#demo">Demo</a>
-        <a class="nav-link" href="/about.html">About us</a>
-        <a class="nav-link" href="/login.html">Sign in</a>
-        <a class="nav-link" href="/contact.html" aria-current="page">Request a demo</a>
+      <nav class="topbar-nav" aria-label="Primary" data-i18n-aria-label="nav.site">
+        <a class="nav-link" href="/#software" data-i18n="nav.platform">The platform</a>
+        <a class="nav-link" href="/pricing.html" data-i18n="nav.pricing">Pricing</a>
+        <a class="nav-link" href="/#demo" data-i18n="nav.demo">Demo</a>
+        <a class="nav-link" href="/about.html" data-i18n="nav.about">About us</a>
+        <a class="nav-link" href="/login.html" data-i18n="nav.signin">Sign in</a>
+        <a class="nav-link nav-cta" href="/contact.html" aria-current="page" data-i18n="nav.demoCta">Request a demo</a>
       </nav>
     </div>
   </header>
