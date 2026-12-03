@@ -429,7 +429,7 @@ test('cancelled KPI shows reason breakdown and filters by reason', () => {
   assert.match(schema, /'test_demo', 'client_cancelled', 'no_show'/);
 
   const dbFile = fs.readFileSync(path.join(ROOT, 'lib', 'db.js'), 'utf8');
-  assert.match(dbFile, /schema-v9-ride-verification/);
+  assert.match(dbFile, /schema-v10-trip-details/);
 
   const repo = fs.readFileSync(path.join(ROOT, 'lib', 'repository.js'), 'utf8');
   assert.match(repo, /cancellationReason: row\.cancellation_reason/);

@@ -504,4 +504,68 @@ CREATE TRIGGER bookings_set_updated_at
     FOR EACH ROW
     EXECUTE FUNCTION set_updated_at();
 
+-- Trip detail fields for airport, private-aviation, and corporate workflows.
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS trip_type text NOT NULL DEFAULT 'point_to_point';
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS airline varchar(80);
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS flight_number varchar(20);
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS terminal varchar(20);
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS service_level text;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS fbo varchar(80);
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS tail_number varchar(20);
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS luggage_count smallint NOT NULL DEFAULT 0;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS return_datetime timestamptz;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS stops jsonb NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS idempotency_key varchar(120);
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS tracking_token text;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS tracking_expires_at timestamptz;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS confirmation_code varchar(12);
+
+UPDATE bookings
+   SET confirmation_code = upper(substr(md5(random()::text || id::text), 1, 8))
+ WHERE confirmation_code IS NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS bookings_confirmation_code_idx
+    ON bookings (confirmation_code)
+    WHERE confirmation_code IS NOT NULL;
+
+ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_trip_type_check;
+ALTER TABLE bookings ADD CONSTRAINT bookings_trip_type_check
+    CHECK (trip_type IN ('point_to_point', 'hourly', 'round_trip', 'multi_stop'));
+
+ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_service_level_check;
+ALTER TABLE bookings ADD CONSTRAINT bookings_service_level_check
+    CHECK (service_level IS NULL OR service_level IN ('curbside', 'meet_greet'));
+
+ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_luggage_count_check;
+ALTER TABLE bookings ADD CONSTRAINT bookings_luggage_count_check
+    CHECK (luggage_count BETWEEN 0 AND 20);
+
+CREATE UNIQUE INDEX IF NOT EXISTS bookings_idempotency_key_idx
+    ON bookings (idempotency_key)
+    WHERE idempotency_key IS NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS bookings_tracking_token_idx
+    ON bookings (tracking_token)
+    WHERE tracking_token IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS sales_leads (
+    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    name        varchar(120) NOT NULL,
+    email       varchar(254) NOT NULL,
+    company     varchar(160),
+    fleet_size  smallint,
+    plan        varchar(20),
+    message     varchar(2000),
+    created_at  timestamptz NOT NULL DEFAULT now()
+);
+
+COMMENT ON TABLE sales_leads IS 'Operator demo and pricing enquiries submitted from the public site.';
+COMMENT ON COLUMN bookings.trip_type IS 'point_to_point | hourly | round_trip | multi_stop.';
+COMMENT ON COLUMN bookings.service_level IS 'curbside or meet_greet for commercial-airport pickups.';
+COMMENT ON COLUMN bookings.fbo IS 'Fixed-base operator at a private-aviation field such as Teterboro.';
+COMMENT ON COLUMN bookings.tail_number IS 'Aircraft tail number for private-aviation pickups.';
+COMMENT ON COLUMN bookings.luggage_count IS 'Checked large-bag count used for vehicle capacity checks.';
+COMMENT ON COLUMN bookings.tracking_token IS 'Unguessable token for the read-only passenger tracking link.';
+COMMENT ON COLUMN bookings.idempotency_key IS 'Client-supplied key that prevents duplicate submissions.';
+
 COMMIT;

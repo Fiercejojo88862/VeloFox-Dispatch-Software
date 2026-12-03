@@ -812,6 +812,67 @@
             </div>
 
             <div class="field">
+              <label for="tripType" data-i18n="booking.tripType">Trip type</label>
+              <select id="tripType" name="tripType">
+                <option value="point_to_point" data-i18n="booking.trip.point">Point to point</option>
+                <option value="hourly" data-i18n="booking.trip.hourly">Hourly charter</option>
+                <option value="round_trip" data-i18n="booking.trip.round">Round trip</option>
+                <option value="multi_stop" data-i18n="booking.trip.multi">Multi-stop</option>
+              </select>
+            </div>
+
+            <div class="field" id="charterHoursField" hidden>
+              <label for="charterHours" data-i18n="booking.charterHours">Charter hours</label>
+              <input id="charterHours" name="charterHours" type="number" min="2" max="12" step="0.5" inputmode="decimal" value="2">
+              <p class="hint" data-i18n="booking.hint.charterHours">Minimum 2 hours. Billed by the hour on the day.</p>
+            </div>
+
+            <div class="field" id="returnDateTimeField" hidden>
+              <label for="returnDateTime" data-i18n="booking.returnDateTime">Return date &amp; time</label>
+              <input id="returnDateTime" name="returnDateTime" type="datetime-local">
+            </div>
+
+            <div class="field full" id="stopsField" hidden>
+              <label for="stops" data-i18n="booking.stops">Intermediate stops</label>
+              <textarea id="stops" name="stops" rows="3" placeholder="One address per line, in order" data-i18n-placeholder="booking.ph.stops"></textarea>
+              <p class="hint" data-i18n="booking.hint.stops">Up to 6 stops. Dispatch will confirm routing and timing.</p>
+            </div>
+
+            <div class="field">
+              <label for="airline" data-i18n="booking.airline">Airline</label>
+              <input id="airline" name="airline" type="text" maxlength="80" placeholder="e.g. United" data-i18n-placeholder="booking.ph.airline">
+            </div>
+
+            <div class="field">
+              <label for="flightNumber" data-i18n="booking.flight">Flight number</label>
+              <input id="flightNumber" name="flightNumber" type="text" maxlength="20" placeholder="e.g. UA 1240" data-i18n-placeholder="booking.ph.flight">
+            </div>
+
+            <div class="field">
+              <label for="terminal" data-i18n="booking.terminal">Terminal</label>
+              <input id="terminal" name="terminal" type="text" maxlength="20" placeholder="e.g. B" data-i18n-placeholder="booking.ph.terminal">
+            </div>
+
+            <div class="field">
+              <label for="serviceLevel" data-i18n="booking.serviceLevel">Airport service</label>
+              <select id="serviceLevel" name="serviceLevel">
+                <option value="" data-i18n="booking.service.none">Not an airport pickup</option>
+                <option value="curbside" data-i18n="booking.service.curbside">Curbside</option>
+                <option value="meet_greet" data-i18n="booking.service.meet">Meet &amp; greet inside arrivals</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="fbo" data-i18n="booking.fbo">FBO (private aviation)</label>
+              <input id="fbo" name="fbo" type="text" maxlength="80" placeholder="e.g. Signature TEB" data-i18n-placeholder="booking.ph.fbo">
+            </div>
+
+            <div class="field">
+              <label for="tailNumber" data-i18n="booking.tailNumber">Aircraft tail number</label>
+              <input id="tailNumber" name="tailNumber" type="text" maxlength="20" placeholder="e.g. N512FX" data-i18n-placeholder="booking.ph.tail">
+            </div>
+
+            <div class="field">
               <label for="vehicleType" data-i18n="booking.vehicle">Vehicle type</label>
               <select
                 id="vehicleType"
@@ -853,6 +914,12 @@
               <label for="preferredDriverId" data-i18n="booking.chauffeur">Preferred chauffeur</label>
               <input id="preferredDriverId" name="preferredDriverId" type="text" maxlength="50" placeholder="e.g., VF-1001" autocomplete="off" aria-label="Preferred chauffeur">
               <p class="hint" data-i18n="booking.hint.chauffeur">Dispatch will try to honor the request when available.</p>
+            </div>
+
+            <div class="field">
+              <label for="luggageCount" data-i18n="booking.luggageCount">Large suitcases</label>
+              <input id="luggageCount" name="luggageCount" type="number" min="0" max="20" step="1" inputmode="numeric" value="0">
+              <p class="hint" data-i18n="booking.hint.luggageCount">Checked bags only. A sedan holds up to 3.</p>
             </div>
 
             <div class="field full">
@@ -1019,6 +1086,8 @@
     const VEHICLE_TYPES = ['sedan', 'suv', 'sprinter', 'limousine'];
     const MAX_PASSENGERS = 16;
     const VEHICLE_CAPACITIES = Object.freeze({ sedan: 3, suv: 6, sprinter: 15, limousine: 16 });
+    const VEHICLE_LUGGAGE_CAPACITIES = Object.freeze({ sedan: 3, suv: 5, sprinter: 12, limousine: 8 });
+    const TRIP_TYPES = ['point_to_point', 'hourly', 'round_trip', 'multi_stop'];
 
     function t(key, values) {
       const strings = window.VeloFoxStrings || { en: {} };
@@ -1048,6 +1117,38 @@
     const luggageNotes = document.getElementById('luggageNotes');
     const beverageRequest = document.getElementById('beverageRequest');
     const specialRequests = document.getElementById('specialRequests');
+    const tripType = document.getElementById('tripType');
+    const charterHours = document.getElementById('charterHours');
+    const returnDateTime = document.getElementById('returnDateTime');
+    const stops = document.getElementById('stops');
+    const airline = document.getElementById('airline');
+    const flightNumber = document.getElementById('flightNumber');
+    const terminal = document.getElementById('terminal');
+    const serviceLevel = document.getElementById('serviceLevel');
+    const fbo = document.getElementById('fbo');
+    const tailNumber = document.getElementById('tailNumber');
+    const luggageCount = document.getElementById('luggageCount');
+    const tripConditionalFields = [
+      ['charterHoursField', [charterHours]],
+      ['returnDateTimeField', [returnDateTime]],
+      ['stopsField', [stops]],
+    ];
+
+    function syncTripFields() {
+      const type = tripType.value;
+      tripConditionalFields.forEach(([wrapperId, inputs]) => {
+        const wrapper = document.getElementById(wrapperId);
+        const active = (wrapperId === 'charterHoursField' && type === 'hourly')
+          || (wrapperId === 'returnDateTimeField' && type === 'round_trip')
+          || (wrapperId === 'stopsField' && type === 'multi_stop');
+        wrapper.hidden = !active;
+        inputs.forEach((input) => {
+          input.disabled = !active;
+          if (!active) input.value = '';
+        });
+      });
+      if (type === 'hourly' && !charterHours.value) charterHours.value = '2';
+    }
 
     const controls = [clientName, clientEmail, pickupLocation, dropoffLocation, pickupDateTime, vehicleType, passengerCount];
 
@@ -1144,6 +1245,17 @@
         luggageNotes: luggageNotes.value.trim(),
         beverageRequest: beverageRequest.value.trim(),
         specialRequests: specialRequests.value.trim(),
+        tripType: tripType.value,
+        charterHours: charterHours.value,
+        returnDateTime: returnDateTime.value,
+        stops: stops.value,
+        airline: airline.value.trim(),
+        flightNumber: flightNumber.value.trim(),
+        terminal: terminal.value.trim(),
+        serviceLevel: serviceLevel.value,
+        fbo: fbo.value.trim(),
+        tailNumber: tailNumber.value.trim(),
+        luggageCount: luggageCount.value,
       };
     }
 
@@ -1209,6 +1321,41 @@
         }
       }
 
+      if (!TRIP_TYPES.includes(values.tripType)) {
+        errors.push({ input: tripType, message: t('booking.err.tripType') });
+      } else if (values.tripType === 'hourly') {
+        const hours = Number(values.charterHours);
+        if (!Number.isFinite(hours) || hours < 2 || hours > 12) {
+          errors.push({ input: charterHours, message: t('booking.err.charterHours') });
+        }
+      } else if (values.tripType === 'round_trip') {
+        const back = Date.parse(values.returnDateTime);
+        if (Number.isNaN(back)) {
+          errors.push({ input: returnDateTime, message: t('booking.err.returnDateTime') });
+        } else if (back <= Date.parse(values.pickupDateTime)) {
+          errors.push({ input: returnDateTime, message: t('booking.err.returnAfterPickup') });
+        }
+      } else if (values.tripType === 'multi_stop') {
+        if (!values.stops.trim()) {
+          errors.push({ input: stops, message: t('booking.err.stops') });
+        } else if (values.stops.split('\n').filter((line) => line.trim()).length > 6) {
+          errors.push({ input: stops, message: t('booking.err.stopsMax') });
+        }
+      }
+
+      const bags = Number(values.luggageCount);
+      if (!Number.isInteger(bags) || bags < 0 || bags > 20) {
+        errors.push({ input: luggageCount, message: t('booking.err.luggageCount') });
+      } else if (values.vehicleType && bags > VEHICLE_LUGGAGE_CAPACITIES[values.vehicleType]) {
+        errors.push({
+          input: luggageCount,
+          message: t('booking.err.luggageCapacity', {
+            vehicle: t(`booking.option.${values.vehicleType}`),
+            count: VEHICLE_LUGGAGE_CAPACITIES[values.vehicleType],
+          }),
+        });
+      }
+
       if (window.VeloFoxFilter) {
         [luggageNotes, beverageRequest, specialRequests].forEach((input) => {
           if (input.value.trim() && !window.VeloFoxFilter.check('text', input.value)) {
@@ -1259,10 +1406,17 @@
 
       setSubmitting(true);
 
+      const idempotencyKey = (window.crypto && typeof window.crypto.randomUUID === 'function')
+        ? window.crypto.randomUUID()
+        : `vf-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
       try {
         const response = await fetch(API_BOOKINGS, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'Idempotency-Key': idempotencyKey,
+          },
           body: JSON.stringify({
             clientName: values.clientName,
             clientEmail: values.clientEmail,
@@ -1276,6 +1430,20 @@
             luggageNotes: values.luggageNotes || null,
             beverageRequest: values.beverageRequest || null,
             specialRequests: values.specialRequests || null,
+            tripType: values.tripType,
+            charterHours: values.tripType === 'hourly' ? Number(values.charterHours) : null,
+            returnDateTime: values.tripType === 'round_trip' ? new Date(values.returnDateTime).toISOString() : null,
+            stops: values.tripType === 'multi_stop'
+              ? values.stops.split('\n').map((line) => line.trim()).filter(Boolean)
+              : [],
+            airline: values.airline || null,
+            flightNumber: values.flightNumber || null,
+            terminal: values.terminal || null,
+            serviceLevel: values.serviceLevel || null,
+            fbo: values.fbo || null,
+            tailNumber: values.tailNumber || null,
+            luggageCount: Number(values.luggageCount) || 0,
+            idempotencyKey,
           }),
         });
 
@@ -1288,10 +1456,12 @@
           return;
         }
 
-        const reference = String(data && data.id ? data.id : '').slice(0, 8);
+        const reference = String(data && data.confirmationCode ? data.confirmationCode : '').slice(0, 16);
+        const trackingUrl = data && data.trackingToken ? `/track.html?t=${encodeURIComponent(data.trackingToken)}` : '';
 
         form.reset();
         applyMinimumDateTime();
+        syncTripFields();
 
         const note = document.createElement('span');
         note.className = 'ref';
@@ -1302,9 +1472,17 @@
           label.textContent = t('booking.banner.reference');
 
           const code = document.createElement('code');
-          code.textContent = `#${reference}`;
+          code.textContent = reference;
 
           note.append(label, ' ', code, ` — ${t('booking.banner.confirmShort')}`);
+
+          if (trackingUrl) {
+            const link = document.createElement('a');
+            link.href = trackingUrl;
+            link.textContent = t('booking.banner.track');
+            link.style.marginLeft = '10px';
+            note.append(link);
+          }
         } else {
           note.textContent = t('booking.banner.pending');
         }
@@ -1328,6 +1506,8 @@
     /* ----------------------------------- init ----------------------------------- */
 
     applyMinimumDateTime();
+    syncTripFields();
+    tripType.addEventListener('change', syncTripFields);
     controls.forEach((input) => {
       input.addEventListener('input', () => clearFieldError(input));
       input.addEventListener('change', () => clearFieldError(input));

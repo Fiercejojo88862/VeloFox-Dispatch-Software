@@ -46,6 +46,16 @@ const ADMIN_EMAILS = new Set(
 
 const VEHICLE_TYPES = ['sedan', 'suv', 'sprinter', 'limousine'];
 const VEHICLE_CAPACITIES = Object.freeze({ sedan: 3, suv: 6, sprinter: 15, limousine: 16 });
+// Large checked bags: a sedan trunk fits three; the Sprinter is limited by seat
+// rows rather than cargo volume, so it keeps a conservative twelve.
+const VEHICLE_LUGGAGE_CAPACITIES = Object.freeze({ sedan: 3, suv: 5, sprinter: 12, limousine: 8 });
+const TRIP_TYPES = ['point_to_point', 'hourly', 'round_trip', 'multi_stop'];
+const SERVICE_LEVELS = ['curbside', 'meet_greet'];
+const MAX_STOPS = 6;
+const MIN_CHARTER_HOURS = 2;
+const MAX_CHARTER_HOURS = 12;
+const AIRPORT_CODES = ['EWR', 'JFK', 'LGA', 'TEB'];
+const PRIVATE_AVIATION_FBOS = ['Signature', 'Jet Aviation', 'Meridian', 'Atlantic'];
 const BOOKING_STATUSES = [
   'pending',
   'confirmed',
@@ -226,6 +236,26 @@ function isPlainObject(value) {
 
 function normalizeEmail(value) {
   return typeof value === 'string' ? value.trim().toLowerCase() : value;
+}
+
+function optionalShortString(value, field, maxLength, errors) {
+  if (value == null || value === '') return null;
+  if (typeof value !== 'string') {
+    errors.push(`${field} must be a string or null.`);
+    return null;
+  }
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (trimmed.length > maxLength) {
+    errors.push(`${field} must not exceed ${maxLength} characters.`);
+    return null;
+  }
+  const filter = textFilter.checkFreeText(trimmed, field);
+  if (filter.errors.length > 0) {
+    errors.push(...filter.errors);
+    return null;
+  }
+  return trimmed;
 }
 
 function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
@@ -472,6 +502,24 @@ async function sendEmail(to, subject, text) {
     console.error('[email] send failed:', error.message);
     return { sent: false, reason: error.message };
   }
+}
+
+const LEAD_NOTIFICATION_TO = process.env.LEADS_EMAIL || process.env.MAIL_FROM;
+
+async function sendLeadEmail(lead) {
+  const lines = [
+    'New demo request from the VeloFox site.',
+    '',
+    `Name: ${lead.name}`,
+    `Email: ${lead.email}`,
+    `Company: ${lead.company || '—'}`,
+    `Fleet size: ${lead.fleetSize == null ? '—' : lead.fleetSize}`,
+    `Plan: ${lead.plan || '—'}`,
+    '',
+    'Message:',
+    lead.message || '—',
+  ];
+  await sendEmail(LEAD_NOTIFICATION_TO, `Demo request — ${lead.company || lead.name}`, lines.join('\n'));
 }
 
 async function sendDriverJobEmail(booking) {
@@ -817,6 +865,82 @@ function validateBooking(body, options = {}) {
     errors.push(`clientPhone must not exceed ${MAX_PHONE_LENGTH} characters.`);
   }
 
+  const luggageCount = body.luggageCount == null ? 0 : Number(body.luggageCount);
+  if (!Number.isInteger(luggageCount) || luggageCount < 0 || luggageCount > 20) {
+    errors.push('luggageCount must be an integer between 0 and 20.');
+  } else if (VEHICLE_TYPES.includes(vehicleType) && luggageCount > VEHICLE_LUGGAGE_CAPACITIES[vehicleType]) {
+    errors.push(`${vehicleType} fits up to ${VEHICLE_LUGGAGE_CAPACITIES[vehicleType]} large suitcases; choose a larger class or split the luggage.`);
+  }
+
+  const tripType = typeof body.tripType === 'string' ? body.tripType.trim().toLowerCase() : 'point_to_point';
+  if (!TRIP_TYPES.includes(tripType)) {
+    errors.push(`tripType must be one of: ${TRIP_TYPES.join(', ')}.`);
+  }
+
+  let charterHours = null;
+  if (tripType === 'hourly') {
+    const hours = Number(body.charterHours);
+    if (!Number.isFinite(hours) || hours < MIN_CHARTER_HOURS || hours > MAX_CHARTER_HOURS) {
+      errors.push(`Hourly charters require charterHours between ${MIN_CHARTER_HOURS} and ${MAX_CHARTER_HOURS}.`);
+    } else {
+      charterHours = Math.round(hours * 100) / 100;
+    }
+  }
+
+  let returnDateTime = null;
+  if (tripType === 'round_trip') {
+    if (!isNonEmptyString(body.returnDateTime, 100)) {
+      errors.push('Round trips require a returnDateTime.');
+    } else {
+      const returnTimestamp = Date.parse(body.returnDateTime);
+      if (Number.isNaN(returnTimestamp)) {
+        errors.push('returnDateTime must be a valid date/time string.');
+      } else if (Number.isFinite(pickupTimestamp) && returnTimestamp <= pickupTimestamp) {
+        errors.push('returnDateTime must be after the pickup time.');
+      } else {
+        returnDateTime = new Date(returnTimestamp).toISOString();
+      }
+    }
+  }
+
+  const stops = [];
+  if (body.stops != null) {
+    if (!Array.isArray(body.stops)) {
+      errors.push('stops must be an array of addresses.');
+    } else if (body.stops.length > MAX_STOPS) {
+      errors.push(`A trip can include at most ${MAX_STOPS} intermediate stops.`);
+    } else {
+      body.stops.forEach((stop, index) => {
+        if (!isNonEmptyString(stop, MAX_TEXT_LENGTH)) {
+          errors.push(`stops[${index}] must be a non-empty address (max ${MAX_TEXT_LENGTH} characters).`);
+          return;
+        }
+        const filter = textFilter.checkLocation(stop, `stops[${index}]`);
+        if (filter.errors.length > 0) {
+          errors.push(...filter.errors);
+          return;
+        }
+        stops.push(stop.trim());
+      });
+    }
+  }
+  if (tripType === 'multi_stop' && stops.length === 0) {
+    errors.push('Multi-stop trips require at least one intermediate stop.');
+  }
+
+  const airline = optionalShortString(body.airline, 'airline', 80, errors);
+  const flightNumber = optionalShortString(body.flightNumber, 'flightNumber', 20, errors);
+  const terminal = optionalShortString(body.terminal, 'terminal', 20, errors);
+  const fbo = optionalShortString(body.fbo, 'fbo', 80, errors);
+  const tailNumber = optionalShortString(body.tailNumber, 'tailNumber', 20, errors);
+
+  const serviceLevel = body.serviceLevel == null || body.serviceLevel === ''
+    ? null
+    : String(body.serviceLevel).trim().toLowerCase();
+  if (serviceLevel !== null && !SERVICE_LEVELS.includes(serviceLevel)) {
+    errors.push(`serviceLevel must be one of: ${SERVICE_LEVELS.join(', ')}.`);
+  }
+
   const preferredDriverId = normalizeDriverId(body.preferredDriverId);
   if (preferredDriverId != null && !isNonEmptyString(preferredDriverId, MAX_DRIVER_ID_LENGTH)) {
     errors.push(`preferredDriverId must be a non-empty string (max ${MAX_DRIVER_ID_LENGTH} characters) or null.`);
@@ -831,7 +955,9 @@ function validateBooking(body, options = {}) {
 
   // Fares are authoritative on the server. A public booking never supplies its
   // own price; only trusted, dispatcher-originated calls may pass one.
-  let normalizedPricing = pricing.defaultPricing(vehicleType);
+  let normalizedPricing = tripType === 'hourly'
+    ? pricing.defaultHourlyPricing(charterHours || MIN_CHARTER_HOURS)
+    : pricing.defaultPricing(vehicleType);
   if (options.allowPricing === true && body.pricing !== undefined && body.pricing !== null) {
     const result = pricing.normalizePricing(body.pricing);
     errors.push(...result.errors);
@@ -859,6 +985,17 @@ function validateBooking(body, options = {}) {
       preferredDriverId: preferredDriverId == null ? null : preferredDriverId,
       clientPhone: typeof clientPhone === 'string' && clientPhone.trim() ? clientPhone.trim() : null,
       assignedVehicle: assignedVehicle == null ? null : assignedVehicle.trim(),
+      tripType,
+      charterHours,
+      returnDateTime,
+      stops,
+      airline,
+      flightNumber,
+      terminal,
+      serviceLevel,
+      fbo,
+      tailNumber,
+      luggageCount,
       pricing: normalizedPricing || pricing.defaultPricing(vehicleType),
     },
   };
@@ -2158,9 +2295,34 @@ app.get('/api/drivers/:driverId/manifest', async (req, res) => {
   res.json({ driver, driverId, trips: manifest, completedToday, dispatchPingAt, updatedAt: new Date().toISOString() });
 });
 
+function generateConfirmationCode() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 6; i += 1) code += alphabet[crypto.randomInt(0, alphabet.length)];
+  return `VF-${code}`;
+}
+
+function bookingTrackingToken() {
+  return crypto.randomBytes(18).toString('base64url');
+}
+
+function trackingExpiryFor(pickupDateTime) {
+  const pickup = Date.parse(pickupDateTime);
+  const base = Number.isFinite(pickup) ? Math.max(pickup, Date.now()) : Date.now();
+  return new Date(base + 48 * 60 * 60 * 1000).toISOString();
+}
+
 app.post('/api/bookings', async (req, res) => {
   if (!consumeBookingQuota(req)) {
     return res.status(429).json({ error: 'Too many booking requests. Call dispatch or try again in a few minutes.' });
+  }
+
+  const idempotencyKey = String(req.get('Idempotency-Key') || req.body?.idempotencyKey || '')
+    .trim()
+    .slice(0, 120);
+  if (idempotencyKey) {
+    const duplicate = await repo.findBookingByIdempotencyKey(idempotencyKey);
+    if (duplicate) return res.status(200).json(duplicate);
   }
 
   const { errors, value } = validateBooking(req.body);
@@ -2184,19 +2346,96 @@ app.post('/api/bookings', async (req, res) => {
     clientName: clientUser?.name || value.clientName,
   }, existingBookings, { authenticated: Boolean(clientUser) });
 
-  const booking = await repo.createBooking({
-    ...value,
-    status: 'pending',
-    driverId: null,
-    assignedVehicle: null,
-    clientEmail: clientUser?.email || value.clientEmail,
-    clientName: clientUser?.name || value.clientName,
-    verificationStatus: 'unreviewed',
-    riskFlags,
-  });
+  let booking = null;
+  for (let attempt = 0; attempt < 3 && !booking; attempt += 1) {
+    try {
+      booking = await repo.createBooking({
+        ...value,
+        status: 'pending',
+        driverId: null,
+        assignedVehicle: null,
+        clientEmail: clientUser?.email || value.clientEmail,
+        clientName: clientUser?.name || value.clientName,
+        verificationStatus: 'unreviewed',
+        riskFlags,
+        idempotencyKey: idempotencyKey || null,
+        confirmationCode: generateConfirmationCode(),
+        trackingToken: bookingTrackingToken(),
+        trackingExpiresAt: trackingExpiryFor(value.pickupDateTime),
+      });
+    } catch (error) {
+      if (error.code === '23505' && idempotencyKey) {
+        const duplicate = await repo.findBookingByIdempotencyKey(idempotencyKey);
+        if (duplicate) return res.status(200).json(duplicate);
+      }
+      if (error.code === '23505' && attempt < 2) continue;
+      throw error;
+    }
+  }
 
   await sendClientRideEmail(booking, 'booking_received');
   res.status(201).json(booking);
+});
+
+// Public, read-only passenger tracking. Possession of the unguessable token is
+// the credential, so the payload is deliberately limited to what a passenger
+// would see on their own confirmation screen.
+app.get('/api/track/:token', async (req, res) => {
+  const booking = await repo.findBookingByTrackingToken(req.params.token);
+  if (!booking) return res.status(404).json({ error: 'Tracking link is invalid or has expired.' });
+  const driver = booking.driverId ? await repo.getDriverRecord(booking.driverId).catch(() => null) : null;
+  res.json({
+    confirmationCode: booking.confirmationCode,
+    status: booking.status,
+    pickupLocation: booking.pickupLocation,
+    dropoffLocation: booking.dropoffLocation,
+    pickupDateTime: booking.pickupDateTime,
+    returnDateTime: booking.returnDateTime,
+    flightNumber: booking.flightNumber,
+    terminal: booking.terminal,
+    fbo: booking.fbo,
+    vehicleType: booking.vehicleType,
+    chauffeur: driver ? { name: driver.name, phone: driver.phone || null } : null,
+    trackingExpiresAt: booking.trackingExpiresAt,
+  });
+});
+
+app.post('/api/leads', async (req, res) => {
+  if (!consumeBookingQuota(req)) {
+    return res.status(429).json({ error: 'Too many requests. Try again in a few minutes.' });
+  }
+  const body = isPlainObject(req.body) ? req.body : {};
+  const errors = [];
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const email = normalizeEmail(body.email);
+  const company = typeof body.company === 'string' ? body.company.trim() : '';
+  const message = typeof body.message === 'string' ? body.message.trim() : '';
+  const plan = typeof body.plan === 'string' ? body.plan.trim().toLowerCase() : '';
+  const fleetSize = body.fleetSize == null || body.fleetSize === '' ? null : Number(body.fleetSize);
+
+  if (!isNonEmptyString(name, 120)) errors.push('Name is required and must not exceed 120 characters.');
+  else errors.push(...textFilter.checkPersonName(name, 'Name').errors);
+  if (!isNonEmptyString(email, 254) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push('A valid email address is required.');
+  if (company && company.length > 160) errors.push('Company must not exceed 160 characters.');
+  if (message && message.length > 2000) errors.push('Message must not exceed 2000 characters.');
+  if (company) errors.push(...textFilter.checkFreeText(company, 'Company').errors);
+  if (message) errors.push(...textFilter.checkFreeText(message, 'Message').errors);
+  if (plan && !['dispatcher', 'pro', 'enterprise'].includes(plan)) errors.push('plan is not recognised.');
+  if (fleetSize !== null && (!Number.isInteger(fleetSize) || fleetSize < 1 || fleetSize > 500)) {
+    errors.push('fleetSize must be a whole number between 1 and 500.');
+  }
+
+  if (errors.length > 0) return res.status(400).json({ error: 'Validation failed.', details: errors });
+
+  const lead = { name, email, company: company || null, fleetSize, plan: plan || null, message: message || null };
+  let saved = null;
+  try {
+    saved = await repo.insertLead(lead);
+  } catch (error) {
+    console.error('[leads] could not persist lead:', error.message);
+  }
+  await sendLeadEmail(lead);
+  res.status(201).json({ received: true, id: saved?.id || null });
 });
 
 // Dispatcher review gate: no pending ride is dispatched until it has been

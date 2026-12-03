@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0b">
+  <title>VeloFox Dispatch — Ride status</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/theme.css">
+  <script src="/js/theme.js"></script>
+  <style>
+    :root { color-scheme: dark; --bg: #0b0b0b; --panel: #141414; --line: #232323; --text: #f4f1ea; --muted: #9b968c; --accent: #c5a059; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--text); font-family: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif; }
+    .card { width: min(520px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 28px; }
+    .eyebrow { display: block; margin-bottom: 6px; font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+    h1 { margin: 0 0 4px; font-size: 24px; font-weight: 500; }
+    .status { display: inline-block; margin: 10px 0 18px; padding: 5px 10px; border: 1px solid var(--accent); border-radius: 2px; font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+    dl { margin: 0; display: grid; gap: 12px; }
+    dl div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+    dt { font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    dd { margin: 0; font-size: 14px; }
+    .error { color: #e0a6a6; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="eyebrow">VeloFox Dispatch</span>
+    <h1>Ride status</h1>
+    <div id="status" class="status" hidden></div>
+    <dl id="details"></dl>
+  </main>
+  <script>
+    (function () {
+      'use strict';
+      const token = new URLSearchParams(window.location.search).get('t');
+      const statusEl = document.getElementById('status');
+      const details = document.getElementById('details');
+
+      function row(label, value) {
+        if (value == null || value === '') return;
+        const wrapper = document.createElement('div');
+        const dt = document.createElement('dt');
+        dt.textContent = label;
+        const dd = document.createElement('dd');
+        dd.textContent = value;
+        wrapper.append(dt, dd);
+        details.append(wrapper);
+      }
+
+      if (!token) {
+        details.textContent = 'This tracking link is missing its token.';
+        details.className = 'error';
+        return;
+      }
+
+      fetch(`/api/track/${encodeURIComponent(token)}`)
+        .then(async (response) => {
+          const data = await response.json().catch(() => null);
+          if (!response.ok) throw new Error((data && data.error) || `Lookup failed (HTTP ${response.status}).`);
+          return data;
+        })
+        .then((data) => {
+          statusEl.hidden = false;
+          statusEl.textContent = String(data.status || 'pending').replace(/_/g, ' ');
+          row('Confirmation', data.confirmationCode);
+          row('Pickup', data.pickupLocation);
+          row('Drop-off', data.dropoffLocation);
+          row('Pickup time', data.pickupDateTime ? new Date(data.pickupDateTime).toLocaleString() : null);
+          row('Return', data.returnDateTime ? new Date(data.returnDateTime).toLocaleString() : null);
+          row('Flight', [data.flightNumber, data.terminal && `Terminal ${data.terminal}`].filter(Boolean).join(' · '));
+          row('FBO', data.fbo);
+          row('Vehicle', data.vehicleType);
+          row('Chauffeur', data.chauffeur && [data.chauffeur.name, data.chauffeur.phone].filter(Boolean).join(' · '));
+          row('Link expires', data.trackingExpiresAt ? new Date(data.trackingExpiresAt).toLocaleString() : null);
+        })
+        .catch((error) => {
+          details.textContent = error.message;
+          details.className = 'error';
+        });
+    })();
+  </script>
+</body>
+</html>

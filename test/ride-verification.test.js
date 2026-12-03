@@ -105,7 +105,7 @@ test('database persists verification decisions and a fake-ride cancellation reas
   assert.match(schema, /'no_show', 'suspected_fake'/);
   assert.match(schema, /bookings_verification_status_idx/);
 
-  assert.match(read('lib', 'db.js'), /schema-v9-ride-verification/);
+  assert.match(read('lib', 'db.js'), /schema-v10-trip-details/);
 
   const repo = read('lib', 'repository.js');
   assert.match(repo, /verification_status, verified_by, verified_at, verification_note, risk_flags/);
