@@ -106,6 +106,25 @@ async function refreshDriverRegistry(force = false) {
 
 // Rate-limit counters stay per instance; all durable state lives in PostgreSQL.
 const authAttempts = new Map();
+// Public booking submissions are throttled per client address. Like the auth
+// counters this is per instance, so it is a speed bump rather than a global
+// quota; the durable booking row plus the text filter are the real guard rails.
+const bookingAttempts = new Map();
+const BOOKING_RATE_WINDOW_MS = 10 * 60 * 1000;
+const BOOKING_RATE_MAX = 10;
+
+function consumeBookingQuota(req) {
+  const key = req.ip || 'local';
+  const now = Date.now();
+  const state = bookingAttempts.get(key);
+  if (!state || state.resetAt <= now) {
+    bookingAttempts.set(key, { count: 1, resetAt: now + BOOKING_RATE_WINDOW_MS });
+    return true;
+  }
+  if (state.count >= BOOKING_RATE_MAX) return false;
+  state.count += 1;
+  return true;
+}
 
 // Serverless platforms never hit `require.main`, so the schema is bootstrapped
 // lazily on the first request instead. The promise is cached per instance.
@@ -130,6 +149,25 @@ app.use((req, res, next) => {
   res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(), microphone=(), payment=()');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+  // Inline styles and the small inline theme bootstrap are part of the static
+  // pages, so 'unsafe-inline' stays for now; every external origin is listed
+  // explicitly instead of allowing *.
+  res.setHeader(
+    'Content-Security-Policy',
+    [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' https://unpkg.com",
+      "style-src 'self' 'unsafe-inline' https://unpkg.com",
+      "img-src 'self' data: https://images.pexels.com https://*.tile.openstreetmap.org https://unpkg.com",
+      "font-src 'self'",
+      "connect-src 'self' https://nominatim.openstreetmap.org",
+      "frame-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+    ].join('; ')
+  );
   next();
 });
 app.use(express.json());
@@ -682,7 +720,7 @@ function validateDriverLocation(value) {
  * Validates a booking payload and returns { errors, value }.
  * `value` is the normalized record to persist; only known fields are kept.
  */
-function validateBooking(body) {
+function validateBooking(body, options = {}) {
   const errors = [];
 
   if (!isPlainObject(body)) {
@@ -791,11 +829,13 @@ function validateBooking(body) {
     errors.push('assignedVehicle must be a non-empty string or null.');
   }
 
-  let normalizedPricing = null;
-  if (body.pricing !== undefined && body.pricing !== null) {
+  // Fares are authoritative on the server. A public booking never supplies its
+  // own price; only trusted, dispatcher-originated calls may pass one.
+  let normalizedPricing = pricing.defaultPricing(vehicleType);
+  if (options.allowPricing === true && body.pricing !== undefined && body.pricing !== null) {
     const result = pricing.normalizePricing(body.pricing);
     errors.push(...result.errors);
-    normalizedPricing = result.value;
+    if (result.value) normalizedPricing = result.value;
   }
 
   if (errors.length > 0) {
@@ -972,6 +1012,14 @@ app.get('/api/health', async (req, res) => {
     console.error('[health] database check failed:', error.message);
     res.status(503).json({ status: 'error', message: 'VeloFox Dispatch API cannot reach its database.', database: 'unavailable' });
   }
+});
+
+app.get('/api/version', (req, res) => {
+  res.json({
+    version: process.env.VERCEL_GIT_COMMIT_SHA || process.env.VELOFOX_COMMIT || 'dev',
+    environment: process.env.VERCEL_ENV || process.env.NODE_ENV || 'development',
+    deployedAt: process.env.VERCEL_DEPLOYMENT_ID ? null : new Date().toISOString(),
+  });
 });
 
 app.post('/api/auth/register', async (req, res) => {
@@ -2038,7 +2086,7 @@ app.post('/api/admin/drivers/:id/revoke-access', requireApiAdmin(), async (req, 
   res.json({ ok: true });
 });
 
-app.get('/api/drivers/:driverId', async (req, res) => {
+app.get('/api/drivers/:driverId', requireApiRole('dispatcher'), async (req, res) => {
   const driverId = normalizeDriverId(req.params.driverId);
 
   if (!isNonEmptyString(driverId, MAX_DRIVER_ID_LENGTH)) {
@@ -2061,7 +2109,9 @@ app.get('/api/drivers/:driverId', async (req, res) => {
     return res.status(404).json({ error: `Driver ID "${driverId}" was not recognized.` });
   }
 
-  res.json(driver);
+  // The dispatch board only needs the display name and availability. Phone
+  // numbers, access-code metadata, and database timestamps stay server-side.
+  res.json({ id: driver.id, name: driver.name, status: driver.status });
 });
 
 app.get('/api/drivers/:driverId/manifest', async (req, res) => {
@@ -2109,6 +2159,10 @@ app.get('/api/drivers/:driverId/manifest', async (req, res) => {
 });
 
 app.post('/api/bookings', async (req, res) => {
+  if (!consumeBookingQuota(req)) {
+    return res.status(429).json({ error: 'Too many booking requests. Call dispatch or try again in a few minutes.' });
+  }
+
   const { errors, value } = validateBooking(req.body);
 
   if (errors.length > 0) {
