@@ -65,6 +65,16 @@ test('the driver lookup response omits access-code and phone metadata', () => {
   assert.match(server, /res\.json\(\{ id: driver\.id, name: driver\.name, status: driver\.status \}\)/);
 });
 
+test('driver self-service profile mutations require an owner or dispatcher session', () => {
+  const server = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
+  assert.match(server, /async function driverProfileAccess\(req, driverId\)/);
+  for (const method of ['patch', 'delete']) {
+    const route = server.match(new RegExp(`app\\.${method}\\('/api\\/driver\\/profile\\/:id',\\s*async \\(req, res\\) => \\{([\\s\\S]*?)\\n\\}\\);`));
+    assert.ok(route, `driver profile ${method.toUpperCase()} route is missing`);
+    assert.match(route[1], /await driverProfileAccess\(req, driverId\)/, `${method.toUpperCase()} must authorize the profile owner`);
+  }
+});
+
 test('a content security policy is set on every response', () => {
   const server = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
   assert.match(server, /Content-Security-Policy/);

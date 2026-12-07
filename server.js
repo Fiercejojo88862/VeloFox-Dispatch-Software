@@ -431,6 +431,20 @@ function requirePageAdmin() {
   };
 }
 
+/**
+ * Driver profile edits and deletions are limited to the signed-in chauffeur who
+ * owns the profile, or a dispatcher acting from the console. Driver
+ * self-registration (POST /api/driver/profile) stays public so new chauffeurs
+ * can join, but those two mutations must never run anonymously.
+ */
+async function driverProfileAccess(req, driverId) {
+  const driverSession = await getAuthenticatedDriver(req);
+  if (driverSession && driverSession.id === driverId) return { allowed: true };
+  const user = await getAuthenticatedUser(req);
+  if (user && user.role === 'dispatcher') return { allowed: true };
+  return { allowed: false, signedIn: Boolean(driverSession || user) };
+}
+
 function authAttemptKey(req, role, email) {
   return `${req.ip || 'local'}:${role}:${email}`;
 }
@@ -1726,6 +1740,15 @@ app.post('/api/driver/profile', async (req, res) => {
 
 app.patch('/api/driver/profile/:id', async (req, res) => {
   const driverId = normalizeDriverId(req.params.id);
+  const access = await driverProfileAccess(req, driverId);
+  if (!access.allowed) {
+    return res.status(access.signedIn ? 403 : 401).json({
+      error: access.signedIn
+        ? 'This session cannot edit that driver profile.'
+        : 'Chauffeur sign in is required.',
+    });
+  }
+
   const existing = await repo.getDriverRecord(driverId);
   if (!existing || existing.deletedAt) return res.status(404).json({ error: 'Driver profile not found.' });
 
@@ -1748,6 +1771,15 @@ app.patch('/api/driver/profile/:id', async (req, res) => {
 
 app.delete('/api/driver/profile/:id', async (req, res) => {
   const driverId = normalizeDriverId(req.params.id);
+  const access = await driverProfileAccess(req, driverId);
+  if (!access.allowed) {
+    return res.status(access.signedIn ? 403 : 401).json({
+      error: access.signedIn
+        ? 'This session cannot delete that driver profile.'
+        : 'Chauffeur sign in is required.',
+    });
+  }
+
   const existing = await repo.getDriverRecord(driverId);
   if (!existing || existing.deletedAt) return res.status(404).json({ error: 'Driver profile not found.' });
 
