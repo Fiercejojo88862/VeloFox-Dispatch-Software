@@ -111,7 +111,7 @@
       border: 1px solid var(--line);
       border-radius: 999px;
       color: var(--muted);
-      background: rgba(20, 20, 20, 0.8);
+      background: var(--card);
       cursor: pointer;
     }
 
@@ -188,11 +188,11 @@
       width: 100%;
       min-height: 58px;
       padding: 0 17px;
-      border: 1px solid #343434;
+      border: 1px solid var(--line-strong);
       border-radius: 12px;
       outline: none;
       color: var(--ink);
-      background: #0d0d0d;
+      background: var(--black);
       font-size: 17px;
       transition: border-color 160ms, box-shadow 160ms;
     }
@@ -205,9 +205,9 @@
       min-width: 72px;
       min-height: 58px;
       padding: 0 14px;
-      border: 1px solid #343434;
+      border: 1px solid var(--line-strong);
       border-radius: 12px;
-      background: #141414;
+      background: var(--card);
       color: var(--ink);
       font-size: 13px;
       font-weight: 700;
@@ -371,7 +371,7 @@
       left: 25px;
       width: 1px;
       content: "";
-      background: #3b3b3b;
+      background: var(--line-strong);
     }
 
     .stop { position: relative; }
@@ -388,7 +388,7 @@
       box-shadow: 0 0 0 1px var(--gold);
     }
 
-    .stop:last-child::before { background: #777; box-shadow: 0 0 0 1px #777; }
+    .stop:last-child::before { background: var(--muted); box-shadow: 0 0 0 1px var(--muted); }
     .stop-label { margin-bottom: 4px; color: var(--quiet); font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
     .stop-address { color: var(--ink); font-size: 15px; font-weight: 650; line-height: 1.45; }
 
@@ -411,7 +411,7 @@
     .status-button {
       min-height: 52px;
       padding: 9px;
-      border: 1px solid #373737;
+      border: 1px solid var(--line-strong);
       border-radius: 11px;
       color: var(--ink);
       background: var(--raised);
@@ -431,14 +431,14 @@
 
     .empty-state {
       padding: 48px 24px;
-      border: 1px dashed #333;
+      border: 1px dashed var(--line-strong);
       border-radius: var(--radius);
       text-align: center;
-      background: rgba(20, 20, 20, 0.6);
+      background: var(--card);
     }
 
-    .empty-icon { display: grid; width: 52px; height: 52px; margin: 0 auto 18px; place-items: center; border: 1px solid #393939; border-radius: 50%; color: var(--gold); font-family: Georgia, serif; font-size: 24px; }
-    .empty-state h3 { margin-bottom: 8px; font-family: Georgia, serif; font-size: 23px; font-weight: 400; }
+    .empty-icon { display: grid; width: 52px; height: 52px; margin: 0 auto 18px; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; color: var(--gold); font-family: Georgia, serif; font-size: 24px; }
+    .empty-state h3 { margin-bottom: 8px; font-family: Georgia, serif; font-size: 23px; font-weight: 400; color: var(--ink); }
     .empty-state p { max-width: 430px; margin: 0 auto; color: var(--muted); line-height: 1.6; }
 
     .toast {
@@ -450,10 +450,10 @@
       max-width: 480px;
       margin: 0 auto;
       padding: 14px 16px;
-      border: 1px solid #3a3a3a;
+      border: 1px solid var(--line-strong);
       border-radius: 12px;
       color: var(--ink);
-      background: #1b1b1b;
+      background: var(--panel);
       box-shadow: var(--shadow);
       font-size: 13px;
       line-height: 1.45;
