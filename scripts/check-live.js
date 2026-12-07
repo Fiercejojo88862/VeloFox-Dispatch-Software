@@ -70,6 +70,19 @@ async function main() {
     failures.push(`/api/drivers/VF-1001 returned ${driver.response.status} without a session — expected 401/403.`);
   }
 
+  // Mutations must refuse anonymous callers before touching a record. Use an
+  // impossible ID so an older deployment cannot modify real driver data.
+  for (const method of ['PATCH', 'DELETE']) {
+    const guarded = await get('/api/driver/profile/VF-AUDIT-NOT-A-REAL-ID', {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: method === 'PATCH' ? '{}' : undefined,
+    });
+    if (![401, 403].includes(guarded.response.status)) {
+      failures.push(`${method} /api/driver/profile/:id returned ${guarded.response.status} without a session — expected 401/403.`);
+    }
+  }
+
   const client = await get('/client.html');
   if (![301, 302, 303, 307, 308].includes(client.response.status)) {
     failures.push(`/client.html returned ${client.response.status} without a session — expected a redirect to sign-in.`);
