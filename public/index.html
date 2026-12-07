@@ -410,6 +410,16 @@
     .pricing-card__cta:hover { border-color: var(--accent); color: var(--accent); }
     .pricing-sub { margin: 0 0 22px; font-size: 14px; color: var(--muted); max-width: 60ch; }
 
+    @media (max-width: 1080px) {
+      .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pricing-card--featured { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 720px) {
+      .pricing-grid { grid-template-columns: minmax(0, 1fr); }
+      .pricing-card--featured { grid-column: auto; }
+    }
+
     .stats-band {
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
