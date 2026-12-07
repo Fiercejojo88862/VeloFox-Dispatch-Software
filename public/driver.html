@@ -20,19 +20,19 @@
   <script src="/js/text-filter.js"></script>
   <style>
     .calendar { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 16px; }
-    .calendar-day { background: #141414; border: 1px solid #232323; border-radius: 12px; padding: 12px; display: grid; gap: 6px; min-width: 0; }
-    .calendar-day.is-today { border-color: #c5a059; }
-    .calendar-day h3 { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #9b968c; }
-    .calendar-chip { padding: 6px 9px; border-radius: 8px; font-size: 11px; background: rgba(255, 255, 255, 0.04); border: 1px solid #232323; display: grid; gap: 3px; line-height: 1.25; }
-    .chip-time { font-size: 10px; font-weight: 700; color: #c5a059; }
-    .chip-route { color: #d7d3ca; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .chip-status { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: #9b968c; }
+    .calendar-day { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 6px; min-width: 0; }
+    .calendar-day.is-today { border-color: var(--gold); }
+    .calendar-day h3 { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+    .calendar-chip { padding: 6px 9px; border-radius: 8px; font-size: 11px; background: var(--raised); border: 1px solid var(--line); display: grid; gap: 3px; line-height: 1.25; }
+    .chip-time { font-size: 10px; font-weight: 700; color: var(--gold); }
+    .chip-route { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chip-status { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 
     :root {
       color-scheme: dark;
       --ink: #f3efe7;
       --muted: #9c9a95;
-      --quiet: #696863;
+      --quiet: #9b968c;
       --gold: #c5a059;
       --gold-bright: #ddbd78;
       --gold-wash: rgba(197, 160, 89, 0.12);
@@ -177,7 +177,7 @@
     label {
       display: block;
       margin-bottom: 9px;
-      color: #c8c4bb;
+      color: var(--muted);
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.08em;
@@ -301,7 +301,7 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      color: #d7d3ca;
+      color: var(--ink);
       font-size: 13px;
       font-weight: 700;
     }
@@ -404,7 +404,7 @@
     .detail { min-height: 82px; padding: 15px 18px; background: var(--card); }
     .detail--wide { grid-column: 1 / -1; }
     .detail-label { margin-bottom: 6px; color: var(--quiet); font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-    .detail-value { color: #d8d4cc; font-size: 14px; font-weight: 650; line-height: 1.4; }
+    .detail-value { color: var(--ink); font-size: 14px; font-weight: 650; line-height: 1.4; }
 
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 18px; }
 
@@ -413,7 +413,7 @@
       padding: 9px;
       border: 1px solid #373737;
       border-radius: 11px;
-      color: #d4d0c7;
+      color: var(--ink);
       background: var(--raised);
       font-size: 12px;
       font-weight: 800;
@@ -500,14 +500,14 @@
     }
     .card-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
     .card-kicker { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
-    .card-title { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #d7d3ca; }
+    .card-title { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
     .specs { display: grid; gap: 7px; }
     .spec-row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
     .spec-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--quiet); }
-    .spec-value { font-size: 13px; font-weight: 650; color: #d7d3ca; text-align: right; }
+    .spec-value { font-size: 13px; font-weight: 650; color: var(--ink); text-align: right; }
     .settings-list { display: flex; flex-direction: column; gap: 8px; }
     .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 12px; background: var(--black); border: 1px solid var(--line); border-radius: 12px; }
-    .setting-label { display: grid; gap: 2px; font-size: 13px; font-weight: 600; color: #d7d3ca; }
+    .setting-label { display: grid; gap: 2px; font-size: 13px; font-weight: 600; color: var(--ink); }
     .setting-note { font-size: 9.5px; color: var(--quiet); letter-spacing: 0.04em; }
     .setting-switch {
       position: relative;
@@ -561,8 +561,8 @@
       box-shadow: var(--shadow);
     }
     .job-notice__eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
-    .job-notice__title { margin: 0; font-size: 19px; font-weight: 700; color: #d7d3ca; letter-spacing: 0.06em; }
-    .job-notice__meta { margin: 0; font-size: 13px; color: #d7d3ca; }
+    .job-notice__title { margin: 0; font-size: 19px; font-weight: 700; color: var(--ink); letter-spacing: 0.06em; }
+    .job-notice__meta { margin: 0; font-size: 13px; color: var(--ink); }
     .job-notice__close {
       justify-self: start;
       width: 26px;
@@ -575,7 +575,7 @@
       font-size: 13px;
       cursor: pointer;
     }
-    .job-notice__close:hover { color: #d7d3ca; border-color: var(--gold); }
+    .job-notice__close:hover { color: var(--ink); border-color: var(--gold); }
     @keyframes jobNoticeIn {
       from { opacity: 0; transform: translateY(8px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -666,8 +666,8 @@
           </div>
           <div id="driver-specs" class="specs"></div>
           <div class="driver-fields">
-            <div class="spec-row"><span class="spec-label">Driver ID (if known)</span><input id="driver-id-field" type="text" maxlength="20" placeholder="e.g., VF-1001" style="border:1px solid var(--line);background:var(--black);color:#d7d3ca;padding:7px 10px;border-radius:8px;width:160px;font-size:13px"></div>
-            <div class="spec-row"><span class="spec-label">Email</span><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input id="driver-email-field" type="email" placeholder="you@email.com" style="border:1px solid var(--line);background:var(--black);color:#d7d3ca;padding:7px 10px;border-radius:8px;width:220px;font-size:13px"><button id="driver-email-save" type="button" style="padding:7px 10px;font-size:10px">Save email</button></div></div>
+            <div class="spec-row"><span class="spec-label">Driver ID (if known)</span><input id="driver-id-field" type="text" maxlength="20" placeholder="e.g., VF-1001" style="border:1px solid var(--line);background:var(--black);color:var(--ink);padding:7px 10px;border-radius:8px;width:160px;font-size:13px"></div>
+            <div class="spec-row"><span class="spec-label">Email</span><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input id="driver-email-field" type="email" placeholder="you@email.com" style="border:1px solid var(--line);background:var(--black);color:var(--ink);padding:7px 10px;border-radius:8px;width:220px;font-size:13px"><button id="driver-email-save" type="button" style="padding:7px 10px;font-size:10px">Save email</button></div></div>
             <div class="spec-row"><span id="driver-email-status" style="color:var(--gold)"></span></div>
           </div>
         </div>

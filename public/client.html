@@ -46,35 +46,35 @@
     .trip { overflow:hidden; border:1px solid var(--line); border-radius:18px; background:var(--card); }
     .trip-head { display:flex; align-items:start; justify-content:space-between; gap:14px; padding:19px; border-bottom:1px solid var(--line); }
     .trip-date { margin-bottom:5px; color:var(--gold-bright); font-size:14px; font-weight:800; }
-    .trip-id { color:#706e69; font-size:10px; letter-spacing:.12em; text-transform:uppercase; }
+    .trip-id { color:var(--muted); font-size:10px; letter-spacing:.12em; text-transform:uppercase; }
     .status { padding:6px 9px; border:1px solid rgba(197,160,89,.3); border-radius:999px; color:var(--gold-bright); background:rgba(197,160,89,.09); font-size:9px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
     .route { display:grid; gap:17px; padding:20px; }
     .stop { display:grid; grid-template-columns:10px 1fr; gap:11px; align-items:start; }
     .dot { width:8px; height:8px; margin-top:5px; border-radius:50%; background:var(--gold); }
     .stop:last-child .dot { background:#777; }
-    .stop-label { margin-bottom:3px; color:#706e69; font-size:9px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+    .stop-label { margin-bottom:3px; color:var(--muted); font-size:9px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
     .stop-value { font-size:14px; font-weight:650; line-height:1.45; }
     .meta { display:grid; grid-template-columns:1fr 1fr; gap:1px; border-top:1px solid var(--line); background:var(--line); }
     .meta-item { min-height:76px; padding:14px 18px; background:var(--card); }
-    .meta-label { margin-bottom:5px; color:#706e69; font-size:9px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
-    .meta-value { color:#d8d3ca; font-size:13px; font-weight:650; }
+    .meta-label { margin-bottom:5px; color:var(--muted); font-size:9px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .meta-value { color:var(--text); font-size:13px; font-weight:650; }
     .receipt { display:grid; gap:7px; padding:16px 19px; border-top:1px solid var(--line); }
     .receipt-row { display:flex; justify-content:space-between; gap:14px; color:var(--muted); font-size:12px; }
     .receipt-row strong, .receipt-total { color:var(--text); font-weight:700; }
     .receipt-total { display:flex; justify-content:space-between; border-top:1px solid var(--line); padding-top:8px; margin-top:2px; font-size:14px; }
     .trip-actions { display:flex; gap:10px; flex-wrap:wrap; padding:15px 19px; border-top:1px solid var(--line); }
-    .trip-action { display:inline-flex; align-items:center; padding:9px 13px; border:1px solid #343434; border-radius:8px; color:var(--text); background:var(--raised); font-size:11px; font-weight:700; letter-spacing:.04em; text-decoration:none; cursor:pointer; }
+    .trip-action { display:inline-flex; align-items:center; padding:9px 13px; border:1px solid var(--line-strong, #343434); border-radius:8px; color:var(--text); background:var(--raised); font-size:11px; font-weight:700; letter-spacing:.04em; text-decoration:none; cursor:pointer; }
     .trip-action:hover { border-color:var(--gold); color:var(--gold-bright); }
-    .trip-action--danger { margin-left:auto; border-color:rgba(218,98,98,.45); color:#e0a6a6; background:transparent; }
-    .trip-action--danger:hover { border-color:var(--red); color:#ffd0d0; }
+    .trip-action--danger { margin-left:auto; border-color:rgba(218,98,98,.45); color:var(--danger, #e0a6a6); background:transparent; }
+    .trip-action--danger:hover { border-color:var(--red); color:var(--danger, #ffd0d0); }
     .trip-action:disabled { opacity:.55; cursor:wait; }
     .review { padding:18px; border-top:1px solid var(--line); background:#111; }
     .review h3 { margin-bottom:5px; font:400 20px Georgia,serif; }
     .review-copy { margin-bottom:14px; color:var(--muted); font-size:12px; }
     .stars { display:flex; gap:6px; margin-bottom:12px; }
-    .star { width:40px; height:38px; border:1px solid #343434; border-radius:8px; color:#706e69; background:var(--raised); font-size:19px; cursor:pointer; }
+    .star { width:40px; height:38px; border:1px solid var(--line-strong, #343434); border-radius:8px; color:var(--muted); background:var(--raised); font-size:19px; cursor:pointer; }
     .star.is-active { border-color:var(--gold); color:var(--gold); background:rgba(197,160,89,.09); }
-    textarea,select { width:100%; border:1px solid #343434; border-radius:10px; outline:0; color:var(--text); background:#0d0d0d; }
+    textarea,select { width:100%; border:1px solid var(--line-strong, #343434); border-radius:10px; outline:0; color:var(--text); background:var(--black, #0d0d0d); }
     textarea { min-height:92px; padding:12px; resize:vertical; }
     select { min-height:48px; padding:0 12px; }
     textarea:focus,select:focus { border-color:var(--gold); }
@@ -84,16 +84,16 @@
     .message { min-height:18px; margin:0; color:var(--muted); font-size:11px; }
     .message.error { color:var(--red); }
     .message.success { color:var(--green); }
-    .existing-review { color:#cfc8ba; font-size:13px; line-height:1.55; }
+    .existing-review { color:var(--text); font-size:13px; line-height:1.55; }
     .existing-review strong { color:var(--gold); }
-    .empty { padding:48px 22px; border:1px dashed #343434; border-radius:18px; text-align:center; background:rgba(20,20,20,.65); }
+    .empty { padding:48px 22px; border:1px dashed var(--line-strong, #343434); border-radius:18px; text-align:center; background:var(--card); }
     .empty h3 { margin-bottom:8px; font:400 23px Georgia,serif; }
     .empty p { max-width:430px; margin:0 auto 20px; color:var(--muted); line-height:1.6; }
     .feedback-panel { display:grid; gap:22px; margin-top:36px; padding:24px; border:1px solid var(--line); border-top:2px solid var(--gold); border-radius:18px; background:var(--card); }
     .feedback-panel h2 { margin-bottom:7px; font:400 27px Georgia,serif; }
     .feedback-panel p { margin-bottom:0; color:var(--muted); font-size:13px; line-height:1.6; }
     .feedback-form { display:grid; gap:10px; }
-    .label { color:#bdb8ae; font-size:9px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .label { color:var(--muted); font-size:9px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
     @media(min-width:720px) { .shell{padding-right:32px;padding-left:32px}.trips{grid-template-columns:repeat(2,minmax(0,1fr))}.feedback-panel{grid-template-columns:minmax(0,.8fr) minmax(380px,1.2fr);align-items:start;padding:30px} }
   </style>
   <link rel="stylesheet" href="/header.css">

@@ -706,6 +706,8 @@
 
     .leaflet-container { font-family: inherit; }
     .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel); color: var(--text); }
+    .leaflet-control-attribution { background: var(--panel) !important; color: var(--muted) !important; }
+    .leaflet-control-attribution a { color: var(--accent) !important; }
     .fleet-marker { display: grid; width: 26px; height: 26px; place-items: center; border: 2px solid var(--panel); border-radius: 50%; color: var(--accent-ink); background: var(--accent); box-shadow: 0 0 0 3px rgba(197,160,89,.28); font-size: 9px; font-weight: 800; }
 
     .telemetry-legend {
@@ -806,7 +808,7 @@
       padding: 9px 11px;
     }
 
-    .voice-form input::placeholder { color: #6f6a61; }
+    .voice-form input::placeholder { color: var(--muted); }
     .voice-form input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px rgba(197, 160, 89, 0.3); }
 
     .voice-status { font-size: 10.5px; letter-spacing: 0.08em; color: var(--muted); flex-basis: 100%; }
@@ -814,7 +816,7 @@
     .voice-status.is-error { color: var(--cancelled); }
     .voice-status.is-success { color: var(--completed); }
     .command-hint {
-      flex-basis: 100%; font-size: 9.5px; color: #6f6a61; letter-spacing: 0.03em;
+      flex-basis: 100%; font-size: 9.5px; color: var(--muted); letter-spacing: 0.03em;
     }
     .command-hint[hidden] { display: none; }
     .command-log {
