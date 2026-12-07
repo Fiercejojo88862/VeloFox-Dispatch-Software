@@ -100,6 +100,12 @@
 
 .topbar-nav .nav-cta::after { display: none; }
 
+/* Page-level [aria-current] link rules repaint link text in the accent
+   colour; keep the filled CTA readable when it points at the current page. */
+.topbar-nav .nav-cta[aria-current="page"] {
+  color: var(--accent-ink, #0b0b0b);
+}
+
 .topbar-nav .nav-cta:hover,
 .topbar-nav .nav-cta:focus-visible {
   background: var(--accent-bright, #d9bd83);
