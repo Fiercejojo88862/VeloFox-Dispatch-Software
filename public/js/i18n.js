@@ -56,7 +56,7 @@
       "about.people.elena.note": "Keeps the cabin calm, the water cold, and a spare phone charger within reach.",
       "about.end.eyebrow": "Still us",
       "about.end.title": "Still a small team, on purpose.",
-      "about.end.p1": "There is no call centre to navigate and no script to get through. You reach a dispatcher who can see the cars, the drivers and your booking on the same screen. If something goes sideways, you talk to someone who can actually fix it, usually the same person who answered.",
+      "about.end.p1": "There is no call center to navigate and no script to get through. You reach a dispatcher who can see the cars, the drivers and your booking on the same screen. If something goes sideways, you talk to someone who can actually fix it, usually the same person who answered.",
       "about.cta.fleet": "See the fleet",
       "about.cta.reserve": "Reserve a ride",
       "about.figure.caption": "The kind of car that started it all: a 2004 Mercedes S-Class, quiet, early, and always a little too clean.",
