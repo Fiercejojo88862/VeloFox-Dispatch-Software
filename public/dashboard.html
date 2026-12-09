@@ -12,7 +12,7 @@
   <meta property="og:title" content="VeloFox Dispatch — Dashboard">
   <meta property="og:description" content="VeloFox Dispatch dispatcher dashboard.">
   <meta property="og:url" content="https://velo-fox-dispatch-software.vercel.app/dashboard.html">
-  <meta property="og:image" content="https://velo-fox-dispatch-software.vercel.app/images/og-image.jpg">
+  <meta property="og:image" content="https://velo-fox-dispatch-software.vercel.app/images/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -1174,12 +1174,22 @@
       .route-line { justify-content: flex-start; }
     }  </style>
   <link rel="stylesheet" href="/header.css">
+  <link rel="stylesheet" href="/design-system.css">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="VeloFox Dispatch — dispatch software for chauffeur fleets">
+  <meta name="twitter:image" content="https://velo-fox-dispatch-software.vercel.app/images/og-image.png">
+  <meta name="twitter:image:alt" content="VeloFox Dispatch — dispatch software for chauffeur fleets">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header class="topbar">
     <div class="brand-cluster">
       <a class="brand" href="/" title="Back to home">
-        <div class="mark" aria-hidden="true"><img class="topbar-logo" src="/images/VeloFox.png" alt="VeloFox"></div>
+        <div class="mark" aria-hidden="true"><img class="topbar-logo" src="/images/velofox-logo.svg" alt="VeloFox"></div>
         <div>
           <h1>VeloFox Dispatch</h1>
           <p>Fleet reservations &amp; ride coordination</p>
@@ -1213,7 +1223,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <section id="stats" class="stats" aria-label="Booking summary" data-dashboard-section="summary"></section>
 
     <section class="panel roster-panel" aria-labelledby="roster-heading" data-dashboard-section="roster">
@@ -4029,5 +4039,36 @@
 
     loadBookings();
   </script>
+<footer class="site-footer shared-footer">
+  <div class="site-footer__brand">
+    <img src="/images/velofox-logo.svg" alt="" width="32" height="32">
+    <span>
+      <span class="site-footer__name">VeloFox Dispatch</span>
+      <span class="site-footer__sub">Dispatch software for chauffeur fleets</span>
+    </span>
+  </div>
+  <nav class="site-footer__links" aria-label="Footer">
+    <a href="/">Home</a>
+    <a href="/#software">The platform</a>
+    <a href="/pricing.html">Pricing</a>
+    <a href="/project.html">Project details</a>
+    <a href="/booking.html">Reservation status</a>
+    <a href="/fleet.html">Fleet</a>
+  </nav>
+  <nav class="site-footer__links" aria-label="Company and legal">
+    <a href="/about.html">About us</a>
+    <a href="/contact.html">Contact</a>
+    <a href="/legal.html#terms">Terms</a>
+    <a href="/legal.html#privacy">Privacy</a>
+    <a href="/legal.html#cancellation">Cancellation policy</a>
+  </nav>
+  <nav class="site-footer__links" aria-label="Portals">
+    <a href="/dashboard.html">Dispatch</a>
+    <a href="/driver.html">Chauffeur portal</a>
+    <a href="/client.html">Client portal</a>
+    <a href="/login.html">Sign in</a>
+  </nav>
+  <p class="site-footer__meta">© 2026 VeloFox Dispatch</p>
+</footer>
 </body>
 </html>

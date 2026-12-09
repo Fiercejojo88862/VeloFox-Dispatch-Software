@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
     "dev": "node --env-file-if-exists=.env --watch server.js",
-    "build": "node scripts/check.js",
+    "build": "node scripts/build-layout.js && node scripts/check.js",
+    "build:layout": "node scripts/build-layout.js",
     "check:live": "node scripts/check-live.js",
     "test": "node --test"
   },
