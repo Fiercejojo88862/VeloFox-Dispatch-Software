@@ -182,17 +182,19 @@ test('every page links the shared footer destinations', () => {
   assert.ok(fs.existsSync(path.join(ROOT, 'public', 'track.html')));
 });
 
-test('booking form exposes the new trip detail controls', () => {
+test('reservation intake is disabled without personal, trip, payment, or sample data', () => {
   const html = read('public', 'booking.html');
-  for (const id of [
-    'tripType', 'charterHours', 'returnDateTime', 'stops', 'airline',
-    'flightNumber', 'terminal', 'serviceLevel', 'fbo', 'tailNumber', 'luggageCount',
-  ]) {
-    assert.match(html, new RegExp(`id="${id}"`), `booking form is missing #${id}`);
-  }
-  assert.match(html, /Idempotency-Key/);
-  assert.match(html, /\/track\.html\?t=/);
-  assert.match(html, /Live demo — every portal runs on synthetic data/);
+  assert.match(html, /id="booking-form"/);
+  assert.match(html, /Reservation intake disabled/);
+  assert.match(html, /No personal, trip, contact, location, flight, vehicle, or payment information is requested/);
+  assert.match(html, /No reservation records are created/);
+  assert.match(html, /no new sample data has been added/);
+  assert.doesNotMatch(html, /<form id="booking-form"/);
+  assert.doesNotMatch(html, /name="(?:clientName|clientEmail|clientPhone|pickupLocation|dropoffLocation|flightNumber|cardNumber|payment)"/);
+  assert.doesNotMatch(html, /Live demo — every portal runs on synthetic data/);
+});
+
+test('booking validation retains its server-side contract', () => {
   assert.equal(
     validateBooking(baseBooking()).value.pricing.baseRateCents,
     pricing.VEHICLE_BASE_RATES_CENTS.suv,

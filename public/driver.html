@@ -1062,10 +1062,8 @@
         icon.className = 'empty-icon';
         icon.textContent = 'V';
         const heading = document.createElement('h3');
-        heading.textContent = 'You’re all clear.';
-        const copy = document.createElement('p');
-        copy.textContent = 'There are no active trips on your manifest. This page will refresh automatically when dispatch assigns one.';
-        empty.append(icon, heading, copy);
+        heading.textContent = 'No assigned trips. No pickup, destination, client, or route details available.';
+        empty.append(icon, heading);
         manifestEl.append(empty);
         renderCalendar();
         return;

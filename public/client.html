@@ -225,7 +225,7 @@
 
     async function loadTrips(){
       try{const data=await request('/api/client/trips');clientName.textContent=(data.user.name||'Client').split(/\s+/)[0];const trips=Array.isArray(data.trips)?data.trips:[];tripCount.textContent=`${trips.length} ${trips.length===1?'trip':'trips'}`;tripsEl.replaceChildren();
-        if(!trips.length){const empty=el('div','empty');empty.append(el('h3','','No trips on this account yet.'),el('p','','Book while signed in and your reservations will appear here automatically.'));const link=el('a','button button--gold','Book your first ride');link.href='/booking.html';empty.append(link);tripsEl.append(empty);}else trips.forEach((trip)=>tripsEl.append(tripCard(trip)));tripsEl.setAttribute('aria-busy','false');}
+        if(!trips.length){const empty=el('div','empty');empty.append(el('p','','No trip history, receipts, contacts, or route details available.'));tripsEl.append(empty);}else trips.forEach((trip)=>tripsEl.append(tripCard(trip)));tripsEl.setAttribute('aria-busy','false');}
       catch(error){if(error.message!=='Session expired.'){tripsEl.replaceChildren(el('div','empty',error.message));tripsEl.setAttribute('aria-busy','false');}}
     }
 

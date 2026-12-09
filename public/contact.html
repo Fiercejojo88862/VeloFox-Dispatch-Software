@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0b0b">
-  <title>VeloFox Dispatch — Request a demo</title>
+  <title>VeloFox Dispatch — Project contact</title>
   <link rel="canonical" href="https://velo-fox-dispatch-software.vercel.app/contact.html">
-  <meta name="description" content="Request a VeloFox Dispatch demo for your chauffeur or limousine fleet. Tell us your fleet size and how you dispatch today.">
+  <meta name="description" content="Project contact information without personal information or payment details.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VeloFox Dispatch">
-  <meta property="og:title" content="VeloFox Dispatch — Request a demo">
-  <meta property="og:description" content="Request a VeloFox Dispatch demo for your chauffeur or limousine fleet.">
+  <meta property="og:title" content="VeloFox Dispatch — Project contact">
+  <meta property="og:description" content="Project contact information without personal information or payment details.">
   <meta property="og:url" content="https://velo-fox-dispatch-software.vercel.app/contact.html">
   <meta property="og:image" content="https://velo-fox-dispatch-software.vercel.app/images/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -75,134 +75,27 @@
         <a class="nav-link" href="/#demo" data-i18n="nav.demo">Demo</a>
         <a class="nav-link" href="/about.html" data-i18n="nav.about">About us</a>
         <a class="nav-link" href="/login.html" data-i18n="nav.signin">Sign in</a>
-        <a class="nav-link nav-cta" href="/contact.html" aria-current="page" data-i18n="nav.demoCta">Request a demo</a>
+        <a class="nav-link nav-cta" href="/project.html" data-i18n="nav.demoCta">Project details</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <section aria-labelledby="contact-heading">
-      <span class="eyebrow">Operator enquiries</span>
-      <h1 id="contact-heading">See VeloFox on your own fleet.</h1>
-      <p class="lead">Tell us how you dispatch today. We will walk through the board, the chauffeur manifest, and the client portal using your routes and vehicle classes.</p>
-      <ul class="points">
-        <li>A 30-minute screen share with a dispatcher, not a sales script.</li>
-        <li>Setup covers your fleet, drivers, tariff table, and airport workflows.</li>
-        <li>Your data stays yours: export runs, drivers, and trips at any time.</li>
-      </ul>
-    </section>
-
-    <section class="panel" aria-labelledby="form-heading">
-      <h2 id="form-heading" style="margin:0 0 6px;font-size:18px;font-weight:500;">Request a demo</h2>
-      <p class="hint" style="margin:0 0 16px;">We reply within one business day. No card required.</p>
-      <div id="banner" class="banner" role="status" aria-live="polite" hidden></div>
-      <form id="lead-form" novalidate>
-        <div class="row">
-          <div>
-            <label for="name">Your name</label>
-            <input id="name" name="name" type="text" maxlength="120" autocomplete="name" required>
-          </div>
-          <div>
-            <label for="email">Work email</label>
-            <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
-          </div>
-        </div>
-        <div class="row">
-          <div>
-            <label for="company">Company</label>
-            <input id="company" name="company" type="text" maxlength="160" autocomplete="organization">
-          </div>
-          <div>
-            <label for="fleetSize">Fleet size</label>
-            <input id="fleetSize" name="fleetSize" type="number" min="1" max="500" step="1" inputmode="numeric" placeholder="e.g. 12">
-          </div>
-        </div>
-        <div>
-          <label for="plan">Plan of interest</label>
-          <select id="plan" name="plan">
-            <option value="">Not sure yet</option>
-            <option value="dispatcher">Dispatcher — per ride</option>
-            <option value="pro">Pro — flat monthly</option>
-            <option value="enterprise">Enterprise — custom</option>
-          </select>
-        </div>
-        <div>
-          <label for="message">How do you dispatch today?</label>
-          <textarea id="message" name="message" maxlength="2000" placeholder="Tools you use, airports you cover, peak hours, anything that breaks today."></textarea>
-        </div>
-        <button id="submit-btn" type="submit">Request a demo</button>
-      </form>
+    <section id="contact" aria-labelledby="contact-heading" style="max-width:720px;margin:0 auto;">
+      <span class="eyebrow">Project</span>
+      <h1 id="contact-heading">Contact</h1>
+      <p class="lead">No personal information is requested or stored. Contact routing has not been configured. Questions can concern the project without supplying names, emails, company details, payment information, or other personal data.</p>
     </section>
   </main>
 
   <footer class="footer">
     <a href="/">Home</a><span>·</span>
     <a href="/pricing.html">Pricing</a><span>·</span>
-    <a href="/booking.html">Demo booking</a><span>·</span>
+    <a href="/project.html">Project details</a><span>·</span>
     <a href="/legal.html#terms">Terms</a><span>·</span>
     <a href="/legal.html#privacy">Privacy</a><span>·</span>
     <span>© 2026 VeloFox Dispatch</span>
   </footer>
 
-  <script>
-    (function () {
-      'use strict';
-      const form = document.getElementById('lead-form');
-      const banner = document.getElementById('banner');
-      const submitBtn = document.getElementById('submit-btn');
-      const params = new URLSearchParams(window.location.search);
-      const planFromUrl = params.get('plan');
-      if (planFromUrl) {
-        const select = document.getElementById('plan');
-        if ([...select.options].some((option) => option.value === planFromUrl)) select.value = planFromUrl;
-      }
-
-      function show(kind, message) {
-        banner.hidden = false;
-        banner.className = `banner ${kind}`;
-        banner.setAttribute('role', kind === 'error' ? 'alert' : 'status');
-        banner.textContent = message;
-      }
-
-      form.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        const data = Object.fromEntries(new FormData(form).entries());
-        const errors = [];
-        if (!String(data.name || '').trim()) errors.push('Your name is required.');
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(data.email || '').trim())) errors.push('Enter a valid work email.');
-        if (errors.length > 0) return show('error', errors.join(' '));
-
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Sending…';
-        try {
-          const response = await fetch('/api/leads', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              name: data.name,
-              email: data.email,
-              company: data.company || null,
-              fleetSize: data.fleetSize ? Number(data.fleetSize) : null,
-              plan: data.plan || null,
-              message: data.message || null,
-            }),
-          });
-          const payload = await response.json().catch(() => null);
-          if (!response.ok) {
-            const details = payload && Array.isArray(payload.details) ? payload.details : [];
-            show('error', details.join(' ') || (payload && payload.error) || `Request failed (HTTP ${response.status}).`);
-            return;
-          }
-          form.reset();
-          show('success', 'Thank you. Your demo request is in. We reply within one business day.');
-        } catch {
-          show('error', 'We could not reach the server. Check your connection and try again.');
-        } finally {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Request a demo';
-        }
-      });
-    })();
-  </script>
 </body>
 </html>

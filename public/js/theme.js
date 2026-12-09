@@ -48,6 +48,17 @@
   apply(preferredTheme());
 
   window.addEventListener('DOMContentLoaded', () => {
+  if (!document.querySelector('.project-notice')) {
+    const notice = document.createElement('aside');
+    notice.className = 'project-notice';
+    notice.setAttribute('role', 'note');
+    notice.textContent = 'Project demo only. No new real or sample personal information, payment or card details, reservation records, or other data are being added. No new data has been seeded.';
+    notice.style.cssText = 'position:relative;z-index:30;margin:0;padding:10px 16px;border-bottom:1px solid currentColor;background:#0b0b0b;color:#f4f1ea;font:12px/1.5 system-ui,sans-serif;text-align:center;';
+    document.body.prepend(notice);
+  }
+});
+
+window.addEventListener('DOMContentLoaded', () => {
     /* Pages with the accessibility menu own the theme controls. */
     if (document.querySelector('.a11y-menu')) return;
     let button = document.querySelector('.theme-toggle');
