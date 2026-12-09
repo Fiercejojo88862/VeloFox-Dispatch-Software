@@ -85,10 +85,17 @@
     }
 
     const map = L.map(container, { zoomControl: true }).setView([40.7357, -74.1724], 10);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
+      tileSize: 256,
       attribution: '&copy; OpenStreetMap contributors',
-    }).addTo(map);
+    });
+    tiles.on('tileload', (event) => {
+      event.tile.setAttribute('width', '256');
+      event.tile.setAttribute('height', '256');
+      event.tile.setAttribute('alt', '');
+    });
+    tiles.addTo(map);
 
     const markers = new Map();
     const routeLines = new Map();

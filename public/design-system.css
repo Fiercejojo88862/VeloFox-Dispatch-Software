@@ -1,4 +1,36 @@
 /* VeloFox shared design system. Loaded after legacy styles. */
+html[data-theme="light"] {
+  --color-bg: #f4efe5;
+  --color-surface: #fffdf8;
+  --color-surface-raised: #f7f1e6;
+  --color-text: #211d17;
+  --color-text-muted: #554e45;
+  --color-border: #d9cfc0;
+  --color-border-strong: #c7b9a5;
+  --color-accent: #704d12;
+  --color-accent-hover: #593b0c;
+  --color-accent-contrast: #fffdf8;
+  --color-focus: #211d17;
+  --color-danger: #9a3b35;
+  --color-success: #2f6b47;
+  --color-warning: #7a5418;
+  /* Legacy aliases used by portal pages. */
+  --bg: #f4efe5;
+  --bg-soft: #fbf8f1;
+  --panel: #fffdf8;
+  --panel-hover: #f7f1e6;
+  --line: #d9cfc0;
+  --line-strong: #c7b9a5;
+  --text: #211d17;
+  --muted: #554e45;
+  --accent: #704d12;
+  --accent-bright: #593b0c;
+  --accent-ink: #fffdf8;
+  --accent-light: #593b0c;
+  --gold: #704d12;
+  --gold-bright: #593b0c;
+}
+
 :root {
   /* Color: neutral scale + one accent. */
   --color-bg: #0b0b0b;
@@ -108,6 +140,8 @@ p { max-width: var(--measure); }
 a { color: var(--color-accent); }
 img, svg, video { max-width: 100%; height: auto; }
 img[width][height] { height: auto; }
+/* One professional typeface across legacy and shared pages; retain no code-font exception. */
+body, body *:not(svg):not(svg *) { font-family: var(--font-sans) !important; }
 
 .skip-link {
   position: fixed;

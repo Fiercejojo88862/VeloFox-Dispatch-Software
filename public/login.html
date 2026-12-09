@@ -376,7 +376,7 @@
         </a>
       </div>
 
-      <div id="driver-access" class="driver-access" aria-hidden="true">
+      <div id="driver-access" class="driver-access" aria-hidden="true" inert>
         <div class="driver-panel">
           <div>
             <p class="eyebrow" data-i18n="login.verifyEyebrow">Driver verification</p>
@@ -442,10 +442,14 @@
     function openDriverAccess() {
       const isOpen = driverAccess.classList.toggle('is-open');
       driverAccess.setAttribute('aria-hidden', String(!isOpen));
+      driverAccess.inert = !isOpen;
       driverRole.setAttribute('aria-expanded', String(isOpen));
       if (isOpen) {
         window.setTimeout(() => {
-          driverAccess.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          driverAccess.scrollIntoView({
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            block: 'nearest',
+          });
           driverIdInput.focus();
         }, 120);
       }
