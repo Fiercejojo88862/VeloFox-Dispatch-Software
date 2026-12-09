@@ -796,31 +796,10 @@
       fragment.append(note);
 
       if (totals.rides === 0) {
-        const seedWrap = document.createElement('div');
         const hint = document.createElement('p');
         hint.className = 'hint';
-        hint.textContent = 'No rides in this range yet. Load demo history to preview the reporting view.';
-
-        const seedBtn = document.createElement('button');
-        seedBtn.type = 'button';
-        seedBtn.className = 'btn btn-sm';
-        seedBtn.textContent = 'Seed demo history';
-        seedBtn.addEventListener('click', async () => {
-          seedBtn.disabled = true;
-          seedBtn.textContent = 'Seeding…';
-          try {
-            const result = await request('/api/demo/history', { method: 'POST' });
-            showToast(`Loaded ${result.created} completed demo rides.`, 'success');
-            await loadAnalytics();
-          } catch (error) {
-            seedBtn.disabled = false;
-            seedBtn.textContent = 'Seed demo history';
-            showToast(error.message, 'error', error.details);
-          }
-        });
-
-        seedWrap.append(hint, seedBtn);
-        fragment.append(seedWrap);
+        hint.textContent = 'No rides in this range yet.';
+        fragment.append(hint);
       }
 
       analyticsEl.replaceChildren(fragment);

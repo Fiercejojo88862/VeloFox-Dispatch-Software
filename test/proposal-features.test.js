@@ -441,7 +441,7 @@ test('cancelled KPI shows reason breakdown and filters by reason', () => {
 
   const dash = fs.readFileSync(path.join(ROOT, 'public', 'dashboard.html'), 'utf8');
   assert.match(dash, /const CANCEL_REASONS = \{/);
-  assert.match(dash, /Test\/Demo/);
+  assert.doesNotMatch(dash, /\bdemo\b/i);
   assert.match(dash, /Client Cancelled/);
   assert.match(dash, /No-Show/);
   assert.match(dash, /id="reason-popover" class="reason-popover" hidden/);

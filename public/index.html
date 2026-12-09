@@ -8,11 +8,11 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VeloFox Dispatch">
   <meta property="og:title" content="VeloFox Dispatch — Fleet dispatch software">
-  <meta property="og:description" content="Dispatch software for NY &amp; NJ chauffeur fleets: live dispatch, chauffeur manifests, client portals, fleet telemetry, and margin tracking. Request a demo.">
+  <meta property="og:description" content="Dispatch software for NY &amp; NJ chauffeur fleets: live dispatch, chauffeur manifests, client portals, fleet telemetry, and margin tracking. Project details.">
   <meta property="og:url" content="https://velo-fox-dispatch-software.vercel.app/">
   <meta property="og:image" content="https://velo-fox-dispatch-software.vercel.app/images/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="description" content="Dispatch software for NY &amp; NJ chauffeur fleets: live dispatch, chauffeur manifests, client portals, fleet telemetry, and margin tracking. Request a demo.">
+  <meta name="description" content="Dispatch software for NY &amp; NJ chauffeur fleets: live dispatch, chauffeur manifests, client portals, fleet telemetry, and margin tracking. Project details.">
   <meta name="theme-color" content="#0b0b0b">
   <meta name="robots" content="index, follow">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -455,17 +455,6 @@
       color: var(--muted);
     }
 
-    .demo-note {
-      margin: -20px auto 44px;
-      max-width: 70ch;
-      text-align: center;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-
     .nav-cta {
       border: 1px solid var(--accent);
       border-radius: 2px;
@@ -659,7 +648,7 @@
       .software-shot__body { order: 0; padding: 22px; }
     }
 
-    .demo-band {
+    .project-band {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
@@ -672,13 +661,13 @@
       background: var(--panel);
     }
 
-    .demo-band h2 { margin: 0 0 8px; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
-    .demo-band p { margin: 0; max-width: 62ch; font-size: 13.5px; color: var(--muted); }
-    .demo-band .eyebrow { margin-bottom: 6px; }
-    .demo-band .btn { justify-self: start; white-space: nowrap; }
+    .project-band h2 { margin: 0 0 8px; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
+    .project-band p { margin: 0; max-width: 62ch; font-size: 13.5px; color: var(--muted); }
+    .project-band .eyebrow { margin-bottom: 6px; }
+    .project-band .btn { justify-self: start; white-space: nowrap; }
 
     @media (max-width: 720px) {
-      .demo-band { grid-template-columns: minmax(0, 1fr); }
+      .project-band { grid-template-columns: minmax(0, 1fr); }
     }
 
   </style>
@@ -712,7 +701,6 @@
       <nav class="topbar-nav" aria-label="Primary" data-i18n-aria-label="nav.site">
         <a class="nav-link" href="#software" data-i18n="nav.platform">The platform</a>
         <a class="nav-link" href="/pricing.html" data-i18n="nav.pricing">Pricing</a>
-        <a class="nav-link" href="#demo" data-i18n="nav.demo">Demo</a>
         <a class="nav-link" href="/about.html" data-i18n="nav.about">About us</a>
         <a class="nav-link" href="/login.html" data-i18n="nav.signin">Sign in</a>
         <a class="nav-link nav-cta" href="/project.html">Project details</a>
@@ -764,7 +752,6 @@
           <span class="stat__label" data-i18n="stats.corporate">Corporate accounts</span>
         </div>
       </div>
-      <p class="demo-note">Demo environment — representative operational figures</p>
     </section>
 
     <section class="system-info" aria-labelledby="system-info-heading">
@@ -891,13 +878,13 @@
         </a>
       </div>
 
-      <div class="demo-band" id="demo">
+      <div class="project-band" id="project">
         <div>
-          <span class="eyebrow" data-i18n="demo.eyebrow">Project demo</span>
-          <h2 data-i18n="demo.title">Reservation intake disabled</h2>
-          <p data-i18n="demo.lead">No personal, trip, contact, location, flight, vehicle, payment, or reservation data is requested. No new sample data has been added.</p>
+          <span class="eyebrow" data-i18n="project.eyebrow">Project</span>
+          <h2 data-i18n="project.title">Reservation intake disabled</h2>
+          <p data-i18n="project.lead">No personal, trip, contact, location, flight, vehicle, payment, or reservation data is requested. No new sample data has been added.</p>
         </div>
-        <a class="btn btn-primary" href="/project.html" data-i18n="demo.cta">Project details</a>
+        <a class="btn btn-primary" href="/project.html" data-i18n="project.cta">Project details</a>
       </div>
     </section>
 
@@ -959,7 +946,7 @@
       <nav class="site-footer__links" aria-label="Footer">
         <a href="/#software" data-i18n="nav.platform">The platform</a>
         <a href="/pricing.html" data-i18n="nav.pricing">Pricing</a>
-        <a href="/project.html" data-i18n="footer.demo">Project details</a>
+        <a href="/project.html" data-i18n="footer.project">Project details</a>
         <a href="/client.html" data-i18n="footer.client">Client portal</a>
         <a href="/dashboard.html" data-i18n="footer.dispatch">Dispatch</a>
         <a href="/driver.html" data-i18n="footer.portal">Chauffeur portal</a>

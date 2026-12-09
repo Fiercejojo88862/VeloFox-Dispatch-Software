@@ -447,62 +447,6 @@ html.has-premium .reveal.is-visible {
 }
 
 /* --------------------------------------------------------------------------
-   Demo disclosure
-   -------------------------------------------------------------------------- */
-
-.demo-drawer summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  list-style: none;
-  color: var(--muted);
-  cursor: pointer;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  transition: color 0.25s var(--ease-luxe);
-}
-
-.demo-drawer summary::-webkit-details-marker { display: none; }
-
-.demo-drawer summary::after {
-  content: "+";
-  color: var(--accent);
-  font-size: 13px;
-  line-height: 1;
-  transition: transform 0.3s var(--ease-luxe);
-}
-
-.demo-drawer[open] summary::after {
-  transform: rotate(45deg);
-}
-
-.demo-drawer summary:hover,
-.demo-drawer summary:focus-visible {
-  color: var(--accent-bright);
-}
-
-.demo-drawer__body {
-  display: grid;
-  gap: 14px;
-  margin-top: 14px;
-  padding: 18px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius, 4px);
-  background: var(--panel);
-  box-shadow: var(--shadow);
-  font-size: 13px;
-}
-
-.demo-drawer__body p {
-  margin: 0;
-  max-width: 46ch;
-  color: var(--muted);
-  line-height: 1.55;
-}
-
-/* --------------------------------------------------------------------------
    Anchors and focus
    -------------------------------------------------------------------------- */
 
@@ -545,9 +489,6 @@ html.has-premium .reveal.is-visible {
     translate: none !important;
   }
 
-  .demo-drawer {
-    display: none !important;
-  }
 }
 
 @media (hover: none) {

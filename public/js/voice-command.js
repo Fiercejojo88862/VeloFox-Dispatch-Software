@@ -41,7 +41,6 @@
   ];
 
   const REASON_PATTERNS = [
-    ['test_demo', /\b(?:test|demo|testing|sample)\b/],
     ['client_cancelled', /\bclient[- ]?cancel(?:led|lation)?s?\b|\bcustomer cancell\w*\b/],
     ['no_show', /\bno[ -]?shows?\b|\bdidn.t show\b|\bnever showed\b/],
   ];
