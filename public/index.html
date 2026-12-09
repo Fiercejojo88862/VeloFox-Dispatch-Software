@@ -3,677 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-i18n="doc.title.home">VeloFox Dispatch — Fleet dispatch software</title>
+  <title>VeloFox Dispatch — Fleet dispatch software</title>
   <link rel="canonical" href="https://velo-fox-dispatch-software.vercel.app/">
+  <meta name="description" content="VeloFox Dispatch coordinates reservations, chauffeurs, and fleet status for chauffeur and limousine fleets. Project details are available; reservation intake is disabled.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0b0b0b">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VeloFox Dispatch">
   <meta property="og:title" content="VeloFox Dispatch — Fleet dispatch software">
-  <meta property="og:description" content="Dispatch software for NY &amp; NJ chauffeur fleets: live dispatch, chauffeur manifests, client portals, fleet telemetry, and margin tracking. Project details.">
+  <meta property="og:description" content="Coordinate reservations, chauffeurs, and fleet status in one operations platform.">
   <meta property="og:url" content="https://velo-fox-dispatch-software.vercel.app/">
-  <meta property="og:image" content="https://velo-fox-dispatch-software.vercel.app/images/og-image.jpg">
+  <meta property="og:image" content="https://velo-fox-dispatch-software.vercel.app/images/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="VeloFox Dispatch — dispatch software for chauffeur fleets">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="description" content="Dispatch software for NY &amp; NJ chauffeur fleets: live dispatch, chauffeur manifests, client portals, fleet telemetry, and margin tracking. Project details.">
-  <meta name="theme-color" content="#0b0b0b">
-  <meta name="robots" content="index, follow">
+  <meta name="twitter:image" content="https://velo-fox-dispatch-software.vercel.app/images/og-image.png">
+  <meta name="twitter:image:alt" content="VeloFox Dispatch — dispatch software for chauffeur fleets">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="https://images.pexels.com/photos/1467591/pexels-photo-1467591.jpeg?auto=compress&cs=tinysrgb&w=1800">
-  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cormorant-garamond-latin.woff2" crossorigin>
+  <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/theme.css">
-  <script src="/js/theme.js"></script>
-  <script>document.documentElement.classList.add('has-premium');</script>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0b0b0b;
-      --panel: #141414;
-      --panel-hover: #171717;
-      --line: #232323;
-      --line-strong: #35322b;
-      --text: #f4f1ea;
-      --muted: #9b968c;
-      --accent: #c5a059;
-      --accent-bright: #d9bd83;
-      --accent-ink: #0b0b0b;
-      --radius: 4px;
-      --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(900px 520px at 84% 2%, rgba(197, 160, 89, 0.055), transparent 62%),
-        radial-gradient(1100px 620px at 50% -25%, rgba(255, 255, 255, 0.045), transparent 62%),
-        var(--bg);
-      color: var(--text);
-      font-family: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
-      font-size: 15px;
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    a { color: inherit; }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      padding: 20px clamp(16px, 4vw, 48px);
-      border-bottom: 1px solid var(--line);
-      background: rgba(11, 11, 11, 0.88);
-      backdrop-filter: blur(12px);
-    }
-
-    .brand { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; }
-
-    .brand:hover .mark { border-color: var(--accent-bright); color: var(--accent-bright); }
-
-    .brand:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
-
-    .mark {
-      width: 44px;
-      height: 44px;
-      display: grid;
-      place-items: center;
-      border-radius: 2px;
-      background: transparent;
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      font-weight: 600;
-      font-size: 15px;
-      letter-spacing: 0.06em;
-    }
-
-    .brand-name {
-      font-weight: 500;
-      font-size: 16px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .topbar-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-
-    main {
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: clamp(36px, 6vw, 80px) clamp(16px, 4vw, 48px) 72px;
-    }
-
-    /* ---------- luxury hero ---------- */
-
-    .hero-lux {
-      position: relative;
-      isolation: isolate;
-      display: flex;
-      align-items: center;
-      min-height: clamp(470px, 68vh, 640px);
-      padding: clamp(60px, 9vw, 112px) clamp(16px, 4vw, 48px) clamp(52px, 7vw, 88px);
-      border-bottom: 1px solid var(--line);
-      background-color: #060606;
-      background-image: url("https://images.pexels.com/photos/1467591/pexels-photo-1467591.jpeg?auto=compress&cs=tinysrgb&w=1800");
-      background-size: cover;
-      background-position: center 58%;
-      background-repeat: no-repeat;
-    }
-
-    .hero-lux::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background:
-        linear-gradient(96deg, rgba(6, 6, 6, 0.95) 0%, rgba(6, 6, 6, 0.86) 34%, rgba(6, 6, 6, 0.5) 62%, rgba(6, 6, 6, 0.72) 100%),
-        linear-gradient(180deg, rgba(6, 6, 6, 0.72) 0%, rgba(6, 6, 6, 0.08) 40%, rgba(6, 6, 6, 0.86) 100%),
-        linear-gradient(270deg, rgba(197, 160, 89, 0.08), transparent 48%);
-    }
-
-    .hero-lux__inner { width: 100%; max-width: 1140px; margin: 0 auto; }
-
-    .hero-lux h1 {
-      margin: 0 0 18px;
-      max-width: 22ch;
-      font-size: clamp(40px, 6.4vw, 68px);
-      font-weight: 500;
-      line-height: 1.02;
-      letter-spacing: -0.03em;
-      text-wrap: balance;
-    }
-
-    .hero-lux .lead { margin: 0; max-width: 52ch; font-size: 17px; color: #d3cdc1; }
-
-    .hero-lux__actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
-
-    .hero-lux__facts {
-      display: flex;
-      flex-wrap: wrap;
-      gap: clamp(20px, 4vw, 52px);
-      margin: clamp(28px, 4vw, 44px) 0 0;
-      padding: clamp(20px, 3vw, 28px) 0 0;
-      list-style: none;
-      border-top: 1px solid rgba(244, 241, 234, 0.14);
-    }
-
-    .hero-lux__facts li {
-      display: grid;
-      gap: 3px;
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: #a29c90;
-    }
-
-    .hero-lux__facts strong {
-      font-size: 15px;
-      font-weight: 500;
-      letter-spacing: 0.01em;
-      text-transform: none;
-      color: var(--text);
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 18px;
-    }
-
-    .eyebrow::before {
-      content: "";
-      width: 32px;
-      height: 1px;
-      background: var(--accent);
-    }
-
-    /* ---------- buttons ---------- */
-
-    .btn {
-      appearance: none;
-      border: 1px solid var(--line-strong);
-      background: transparent;
-      color: var(--text);
-      font: inherit;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      padding: 13px 22px;
-      border-radius: 2px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-    }
-
-    .btn:hover { border-color: var(--accent); color: var(--accent); }
-    .btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-ink);
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-bright);
-      border-color: var(--accent-bright);
-      color: var(--accent-ink);
-    }
-
-    .link {
-      color: var(--accent);
-      font-weight: 600;
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      text-decoration: none;
-      border-bottom: 1px solid transparent;
-      padding-bottom: 2px;
-    }
-
-    .link:hover { color: var(--accent-bright); border-bottom-color: var(--accent-bright); }
-
-    /* ---------- footer ---------- */
-
-    .site-footer {
-      margin-top: 56px;
-      padding-top: 28px;
-      border-top: 1px solid var(--line);
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 28px;
-      flex-wrap: wrap;
-    }
-
-    .site-footer__brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .mark--sm {
-      width: 38px;
-      height: 38px;
-      font-size: 13px;
-    }
-
-    .site-footer__name {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 500;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-    }
-
-    .site-footer__sub {
-      display: block;
-      margin-top: 3px;
-      color: var(--muted);
-      font-size: 9.5px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-    }
-
-    .site-footer__links {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      flex-wrap: wrap;
-    }
-
-    .site-footer__links a {
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      text-decoration: none;
-      border-bottom: 1px solid transparent;
-      padding-bottom: 2px;
-      transition: color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .site-footer__links a:hover {
-      color: var(--accent-bright);
-      border-bottom-color: var(--accent);
-    }
-
-    .site-footer__meta {
-      display: grid;
-      gap: 10px;
-      justify-items: start;
-      color: var(--muted);
-      font-size: 9.5px;
-      font-weight: 600;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-    }
-
-    .site-footer__meta .btn {
-      padding: 10px 16px;
-      font-size: 10px;
-    }
-
-    /* ---------- system info ---------- */
-
-    .system-info { margin-bottom: 44px; }
-
-    .system-info__head { margin-bottom: 28px; }
-
-    .system-info__head h2 {
-      margin: 0 0 10px;
-      font-size: clamp(24px, 3vw, 34px);
-      font-weight: 500;
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-    }
-
-    .system-info__head p { margin: 0; max-width: 62ch; font-size: 14.5px; color: var(--muted); }
-
-    .system-info__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-
-    .system-info__card {
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--panel);
-      padding: 22px;
-    }
-
-    .system-info__num {
-      display: block;
-      margin-bottom: 10px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-
-    .system-info__card h3 { margin: 0 0 8px; font-size: 15px; font-weight: 500; }
-
-    .system-info__card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
-
-    @media (max-width: 1080px) {
-      .system-info__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    @media (max-width: 640px) {
-      .system-info { margin-bottom: 26px; }
-      .system-info__grid { grid-template-columns: minmax(0, 1fr); }
-    }
-    /* ---------- stats band ---------- */
-
-    .pricing-section { margin-bottom: 44px; }
-    .pricing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .pricing-card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: var(--shadow);
-    }
-    .pricing-card--featured { border-color: var(--accent); }
-    .pricing-card__num { font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
-    .pricing-card__name { margin: 8px 0 6px; font-size: 15px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
-    .pricing-card__price { margin: 0 0 14px; font-size: 15px; font-weight: 600; color: var(--text); }
-    .pricing-card__features { margin: 0 0 14px; padding: 0 0 0 16px; color: var(--muted); font-size: 12px; }
-    .pricing-card__features li { margin: 4px 0; }
-    .pricing-card__cta {
-      display: inline-block;
-      padding: 10px 14px;
-      border: 1px solid var(--line-strong);
-      border-radius: 6px;
-      color: var(--text);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      text-decoration: none;
-    }
-    .pricing-card__cta:hover { border-color: var(--accent); color: var(--accent); }
-    .pricing-sub { margin: 0 0 22px; font-size: 14px; color: var(--muted); max-width: 60ch; }
-
-    @media (max-width: 1080px) {
-      .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .pricing-card--featured { grid-column: 1 / -1; }
-    }
-
-    @media (max-width: 720px) {
-      .pricing-grid { grid-template-columns: minmax(0, 1fr); }
-      .pricing-card--featured { grid-column: auto; }
-    }
-
-    .stats-band {
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-      background: linear-gradient(180deg, rgba(20, 20, 20, 0.55), rgba(11, 11, 11, 0.95));
-    }
-
-    .stats-band__grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 24px;
-      padding: clamp(40px, 6vw, 64px) clamp(16px, 4vw, 48px);
-    }
-
-    .stat { text-align: center; }
-
-    .stat__value {
-      display: block;
-      font-family: var(--font-display);
-      font-size: clamp(44px, 5.5vw, 68px);
-      line-height: 1;
-      color: var(--accent-bright);
-    }
-
-    .stat__suffix { margin-left: 0.1em; font-size: 0.5em; letter-spacing: 0.02em; }
-
-    .stat__label {
-      display: block;
-      margin-top: 14px;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .nav-cta {
-      border: 1px solid var(--accent);
-      border-radius: 2px;
-      background: var(--accent);
-      color: var(--accent-ink) !important;
-      padding: 9px 14px !important;
-    }
-
-    .nav-cta::after { display: none !important; }
-
-    .nav-cta:hover,
-    .nav-cta:focus-visible { background: var(--accent-bright); border-color: var(--accent-bright); color: var(--accent-ink) !important; }
-
-    /* ---------- testimonials ---------- */
-
-    .testimonials { margin-bottom: 44px; scroll-margin-top: 24px; }
-
-    .testimonial-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 20px;
-    }
-
-    .testimonial {
-      position: relative;
-      margin: 0;
-      padding: 30px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--panel);
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-      overflow: hidden;
-    }
-
-    .testimonial::before {
-      content: "\201C";
-      position: absolute;
-      top: 6px;
-      right: 20px;
-      font-family: var(--font-display);
-      font-size: 96px;
-      line-height: 1;
-      color: rgba(197, 160, 89, 0.16);
-      pointer-events: none;
-    }
-
-    .testimonial blockquote { margin: 0; }
-
-    .testimonial blockquote p {
-      margin: 0;
-      font-family: var(--font-display);
-      font-style: italic;
-      font-size: clamp(20px, 2vw, 24px);
-      line-height: 1.35;
-      letter-spacing: -0.01em;
-      color: var(--text);
-    }
-
-    .testimonial figcaption {
-      margin-top: auto;
-      padding-top: 18px;
-      border-top: 1px solid var(--line);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .testimonial__name {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--text);
-    }
-
-    .testimonial__meta { font-size: 12px; color: var(--muted); }
-
-    @media (max-width: 1080px) {
-      .stats-band__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .testimonial-grid { grid-template-columns: 1fr; }
-    }
-
-    /* ---------- software preview ---------- */
-
-    .software-preview {
-      margin-bottom: 44px;
-      padding-top: 40px;
-      border-top: 1px solid var(--line);
-    }
-
-    .software-preview__intro { margin: 0; max-width: 62ch; font-size: 14.5px; color: var(--muted); }
-
-    .software-grid { display: grid; gap: 18px; }
-
-    .software-shot {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-      margin: 0;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--panel);
-      color: inherit;
-      text-decoration: none;
-      transition: border-color 0.2s ease;
-    }
-
-    .software-shot:hover,
-    .software-shot:focus-visible { border-color: var(--line-strong); }
-
-    .software-shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-    .software-shot__frame {
-      position: relative;
-      display: block;
-      overflow: hidden;
-      border-right: 1px solid var(--line);
-      background: #0b0b0b;
-    }
-
-    .software-shot__frame img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      min-height: 240px;
-      object-fit: cover;
-      object-position: top center;
-      transition: transform 0.45s var(--ease-luxe);
-    }
-
-    a.software-shot__frame:hover img { transform: scale(1.03); }
-
-    .software-shot:hover .software-shot__frame img { transform: scale(1.03); }
-
-    .software-shot__view {
-      position: absolute;
-      right: 12px;
-      bottom: 12px;
-      padding: 7px 11px;
-      border: 1px solid rgba(197, 160, 89, 0.45);
-      border-radius: 2px;
-      background: rgba(6, 6, 6, 0.88);
-      color: var(--accent-bright);
-      font-size: 9px;
-      font-weight: 600;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      opacity: 0;
-      transform: translateY(4px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .software-shot:hover .software-shot__view,
-    .software-shot:focus-visible .software-shot__view { opacity: 1; transform: none; }
-
-    .software-shot--flip .software-shot__frame {
-      order: 2;
-      border-right: 0;
-      border-left: 1px solid var(--line);
-    }
-
-    .software-shot--flip figcaption { order: 1; }
-
-    .software-shot figcaption,
-    .software-shot__body {
-      display: grid;
-      align-content: center;
-      gap: 10px;
-      padding: clamp(24px, 3vw, 40px);
-    }
-
-    .software-shot__num {
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      color: var(--accent);
-    }
-
-    .software-shot h3 { margin: 0; font-size: 18px; font-weight: 500; }
-
-    .software-shot p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--muted); }
-
-    @media (max-width: 640px) {
-      .software-preview { margin-bottom: 26px; padding-top: 28px; }
-      .software-shot { grid-template-columns: minmax(0, 1fr); }
-      .software-shot__frame { border-right: 0; border-bottom: 1px solid var(--line); }
-      .software-shot--flip .software-shot__frame { order: 0; border-left: 0; }
-      .software-shot__frame img { min-height: 0; aspect-ratio: 16 / 10; }
-      .software-shot__body { order: 0; padding: 22px; }
-    }
-
-    .project-band {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 22px;
-      margin-top: 18px;
-      padding: 26px;
-      border: 1px solid var(--line-strong);
-      border-left: 2px solid var(--accent);
-      border-radius: var(--radius);
-      background: var(--panel);
-    }
-
-    .project-band h2 { margin: 0 0 8px; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
-    .project-band p { margin: 0; max-width: 62ch; font-size: 13.5px; color: var(--muted); }
-    .project-band .eyebrow { margin-bottom: 6px; }
-    .project-band .btn { justify-self: start; white-space: nowrap; }
-
-    @media (max-width: 720px) {
-      .project-band { grid-template-columns: minmax(0, 1fr); }
-    }
-
-  </style>
-  <link rel="stylesheet" href="/premium.css">
   <link rel="stylesheet" href="/a11y.css">
   <link rel="stylesheet" href="/header.css">
+  <link rel="stylesheet" href="/design-system.css">
+  <script src="/js/theme.js"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -681,293 +36,111 @@
     "name": "VeloFox Dispatch",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Web",
-    "url": "https://velo-fox-dispatch-software.vercel.app/",
-    "description": "Dispatch software for NY & NJ chauffeur fleets: live dispatch, chauffeur manifests, client portals, fleet telemetry, and margin tracking.",
-    "areaServed": ["New York", "New Jersey", "Newark", "Port Authority airports"],
-    "provider": { "@type": "Organization", "name": "VeloFox Dispatch" }
+    "description": "Dispatch software for chauffeur and limousine fleets."
   }
   </script>
+  <style>
+    .hero { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; padding-block: clamp(3rem, 7vw, 6rem); }
+    .hero h1 { max-width: 12ch; margin: 0 0 var(--space-5); }
+    .hero-copy > p { color: var(--color-text-muted); font-size: var(--text-lg); }
+    .hero-copy .btn { margin-top: var(--space-6); }
+    .hero-screenshot { margin: 0; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface); box-shadow: var(--shadow-md); }
+    .hero-screenshot img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+    .platform-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 960px) { .hero { grid-template-columns: 1fr; } .hero h1 { max-width: 16ch; } .platform-grid { grid-template-columns: 1fr; } }
+  </style>
 </head>
-<body class="page-home">
-  <header class="topbar">
-    <a class="brand" href="/" title="VeloFox Dispatch home">
-      <div class="mark" aria-hidden="true"><img class="topbar-logo" src="/images/VeloFox.png" alt="VeloFox"></div>
-      <div>
-        <div class="brand-name">VeloFox Dispatch</div>
-        <div class="brand-sub" data-i18n="brand.sub">Dispatch software for chauffeur fleets</div>
-      </div>
-    </a>
-    <div class="topbar-actions">
-      <nav class="topbar-nav" aria-label="Primary" data-i18n-aria-label="nav.site">
-        <a class="nav-link" href="#software" data-i18n="nav.platform">The platform</a>
-        <a class="nav-link" href="/pricing.html" data-i18n="nav.pricing">Pricing</a>
-        <a class="nav-link" href="/about.html" data-i18n="nav.about">About us</a>
-        <a class="nav-link" href="/login.html" data-i18n="nav.signin">Sign in</a>
-        <a class="nav-link nav-cta" href="/project.html">Project details</a>
-      </nav>
-    </div>
-  </header>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar site-header">
+  <a class="brand" href="/" title="VeloFox Dispatch home">
+    <span class="mark" aria-hidden="true"><img class="topbar-logo" src="/images/velofox-logo.svg" alt="" width="36" height="36"></span>
+    <span>
+      <span class="brand-name">VeloFox Dispatch</span>
+      <span class="brand-sub">Dispatch software for chauffeur fleets</span>
+    </span>
+  </a>
+  <div class="topbar-actions">
+    <nav class="topbar-nav" aria-label="Primary" data-i18n-aria-label="nav.site">
+      <a class="nav-link" href="/#software" data-i18n="nav.platform">The platform</a>
+      <a class="nav-link" href="/pricing.html" data-i18n="nav.pricing">Pricing</a>
+      <a class="nav-link" href="/project.html" data-i18n="nav.projectCta">Project details</a>
+      <a class="nav-link" href="/about.html" data-i18n="nav.about">About us</a>
+      <a class="nav-link" href="/contact.html">Contact</a>
+      <a class="nav-link" href="/login.html" data-i18n="nav.signin">Sign in</a>
+      <a class="nav-link nav-cta" href="/project.html" data-i18n="nav.projectCta">Project details</a>
+    </nav>
+  </div>
+</header>
 
-  <section class="hero-lux" aria-labelledby="hero-heading">
-    <div class="hero-lux__inner">
-      <span class="eyebrow" data-i18n="hero.eyebrow">Dispatch software for NY &amp; NJ chauffeur fleets</span>
-      <h1 id="hero-heading" data-i18n-html="hero.title">Run every ride from <em>one board</em></h1>
-      <p class="lead" data-i18n="hero.lead">
-        VeloFox Dispatch is the operations platform for chauffeur and limousine fleets:
-        live dispatch, chauffeur manifests, client portals, fleet telemetry, and
-        margin tracking across the New York and New Jersey metro.
-      </p>
-      <div class="hero-lux__actions">
-        <a class="btn btn-primary" href="/project.html">
-          <span>Project details</span> <span class="arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="btn" href="#software" data-i18n="hero.ctaSecondary">See the platform</a>
+  <main id="main">
+    <section class="hero container" aria-labelledby="hero-heading">
+      <div class="hero-copy">
+        <span class="section-header__eyebrow">Dispatch software for NY &amp; NJ chauffeur fleets</span>
+        <h1 id="hero-heading">Run every ride from one board</h1>
+        <p>Coordinate reservations, chauffeurs, and fleet status in one operations platform for chauffeur and limousine teams.</p>
+        <a class="btn btn-primary" href="/project.html">Project details</a>
       </div>
-      <ul class="hero-lux__facts">
-        <li><strong>24/7</strong> <span data-i18n="hero.fact.dispatch">Dispatch desk</span></li>
-        <li><strong>EWR · JFK · LGA · TEB</strong> <span data-i18n="hero.fact.airports">Airport workflows</span></li>
-        <li><strong>1 – 16</strong> <span data-i18n="hero.fact.passengers">Passengers</span></li>
-        <li><strong data-i18n="hero.fact.chauffeurStrong">4 classes</strong> <span data-i18n="hero.fact.chauffeur">Sedan to stretch limousine</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <main>
-    <section class="stats-band" aria-label="VeloFox in numbers">
-      <div class="stats-band__grid">
-        <div class="stat reveal" style="--i: 0">
-          <span class="stat__value"><span class="stat__count" data-count="18400">18,400</span><span class="stat__suffix">+</span></span>
-          <span class="stat__label" data-i18n="stats.rides">Chauffeur rides completed</span>
-        </div>
-        <div class="stat reveal" style="--i: 1">
-          <span class="stat__value"><span class="stat__count" data-count="97">97</span><span class="stat__suffix">%</span></span>
-          <span class="stat__label" data-i18n="stats.confirm">Dispatch confirmations</span>
-        </div>
-        <div class="stat reveal" style="--i: 2">
-          <span class="stat__value"><span class="stat__count" data-count="14">14</span><span class="stat__suffix">min</span></span>
-          <span class="stat__label" data-i18n="stats.time">Median dispatch confirmation</span>
-        </div>
-        <div class="stat reveal" style="--i: 3">
-          <span class="stat__value"><span class="stat__count" data-count="2100">2,100</span><span class="stat__suffix">+</span></span>
-          <span class="stat__label" data-i18n="stats.corporate">Corporate accounts</span>
-        </div>
-      </div>
+      <figure class="hero-screenshot">
+        <img src="/assets/screenshots/reservation-disabled.webp" alt="VeloFox reservation page showing disabled intake and a notice that no personal, trip, contact, location, flight, vehicle, payment, or reservation data is requested." width="1280" height="800" loading="eager" fetchpriority="high" decoding="async">
+      </figure>
     </section>
 
-    <section class="system-info" aria-labelledby="system-info-heading">
-      <div class="system-info__head">
-        <span class="eyebrow" data-i18n="system.eyebrow">The dispatch system</span>
-        <h2 id="system-info-heading" data-i18n="system.title">Every ride, end to end</h2>
-        <p data-i18n="system.lead">VeloFox Dispatch connects your clients, chauffeurs, and dispatch desk in one system: instant quotes, live bookings, GPS tracking, driver manifests, and trip accounting — built for the New York and New Jersey metro and the Port Authority airports.</p>
-      </div>
-      <div class="system-info__grid">
-        <div class="system-info__card">
-          <span class="system-info__num">01</span>
-          <h3 data-i18n="system.1.title">Booking layer</h3>
-          <p data-i18n="system.1.desc">Instant quotes, saved addresses (EWR, JFK, LGA, TEB), special requests, and one-click reservation from the web.</p>
-        </div>
-        <div class="system-info__card">
-          <span class="system-info__num">02</span>
-          <h3 data-i18n="system.2.title">Dispatch board</h3>
-          <p data-i18n="system.2.desc">Live board with vehicle and chauffeur assignments, GPS positions, and real-time conflict detection.</p>
-        </div>
-        <div class="system-info__card">
-          <span class="system-info__num">03</span>
-          <h3 data-i18n="system.3.title">Fleet management</h3>
-          <p data-i18n="system.3.desc">Four vehicle classes, automated drive-time and deadhead calculations, maintenance and compliance alerts.</p>
-        </div>
-        <div class="system-info__card">
-          <span class="system-info__num">04</span>
-          <h3 data-i18n="system.4.title">Ride lifecycle</h3>
-          <p data-i18n="system.4.desc">Live flight and pickup monitoring, geofencing on arrival, shareable tracking links, and trip receipts.</p>
-        </div>
-        <div class="system-info__card">
-          <span class="system-info__num">05</span>
-          <h3 data-i18n="system.5.title">Trip accounting</h3>
-          <p data-i18n="system.5.desc">Fare tracking, gratuities, wait-time notes, and per-driver settlement figures, exportable for month-end reconciliation.</p>
-        </div>
-        <div class="system-info__card">
-          <span class="system-info__num">06</span>
-          <h3 data-i18n="system.6.title">Ride network</h3>
-          <p data-i18n="system.6.desc">Opt into the chauffeur network or let partners farm trips out — with margin tracking and status updates back to them.</p>
-        </div>
+    <section id="software" class="section container" aria-labelledby="software-heading">
+      <header class="section-header">
+        <span class="section-header__eyebrow">Core platform</span>
+        <h2 id="software-heading">One system for dispatch, chauffeurs, and clients</h2>
+        <p>Review verified project scope and current capabilities without placeholder claims.</p>
+      </header>
+      <div class="grid platform-grid">
+        <article class="card">
+          <h3>Dispatch board</h3>
+          <p>Coordinate reservations, chauffeur assignments, vehicle status, trip stages, and conflict checks.</p>
+        </article>
+        <article class="card">
+          <h3>Chauffeur manifest</h3>
+          <p>Provide assigned trips, pickup and drop-off details, and trip-status updates synchronized with dispatch.</p>
+        </article>
+        <article class="card">
+          <h3>Client portal</h3>
+          <p>Review trip history, receipts, route details, and feedback for client-associated records.</p>
+        </article>
       </div>
     </section>
-
-    <section class="testimonials" aria-labelledby="testimonials-heading">
-      <div class="section-head reveal">
-        <span class="eyebrow" data-i18n="testimonials.eyebrow">Client experience</span>
-        <h2 id="testimonials-heading" data-i18n="testimonials.title">From the back seat</h2>
-      </div>
-
-      <div class="testimonial-grid">
-        <figure class="testimonial reveal" data-spotlight style="--i: 0">
-          <blockquote>
-            <p data-i18n="testimonials.q1">“Our chauffeur was staged at Newark arrivals before our 6:40 AM flight even reached the gate. He had the stroller and both suitcases loaded in under a minute.”</p>
-          </blockquote>
-          <figcaption>
-            <span class="testimonial__name">Sarah Mitchell</span>
-            <span class="testimonial__meta" data-i18n="testimonials.meta1">Family trip · Newark to Hudson Yards</span>
-          </figcaption>
-        </figure>
-
-        <figure class="testimonial reveal" data-spotlight style="--i: 1">
-          <blockquote>
-            <p data-i18n="testimonials.q2">“Chartered our wedding car from the church steps to the venue. The stretch limo did half the romance by itself.”</p>
-          </blockquote>
-          <figcaption>
-            <span class="testimonial__name">Daniel &amp; Priya Anand</span>
-            <span class="testimonial__meta" data-i18n="testimonials.meta2">Wedding · Hudson County to Manhattan</span>
-          </figcaption>
-        </figure>
-
-        <figure class="testimonial reveal" data-spotlight style="--i: 2">
-          <blockquote>
-            <p data-i18n="testimonials.q3">“Three corporate stops across Manhattan in one afternoon, and our executives still landed on time. Flawless coordination.”</p>
-          </blockquote>
-          <figcaption>
-            <span class="testimonial__name">Elena Ruiz</span>
-            <span class="testimonial__meta" data-i18n="testimonials.meta3">Corporate shuttle · Manhattan</span>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="software-preview" id="software" aria-labelledby="software-heading">
-      <div class="section-head reveal">
-        <span class="eyebrow" data-i18n="software.eyebrow">Inside the platform</span>
-        <h2 id="software-heading" data-i18n="software.title">One system, three portals</h2>
-        <p class="software-preview__intro" data-i18n="software.lead">The dispatch desk, the chauffeur manifest, and the client trip portal share one live trip record. Each card opens its sign-in screen.</p>
-      </div>
-
-      <div class="software-grid">
-        <a class="software-shot reveal" href="/dashboard.html" style="--i: 0" data-i18n-aria-label="software.1.aria" aria-label="Open the dispatcher sign-in">
-          <div class="software-shot__frame">
-            <img src="/assets/screenshots/dispatcher-dashboard.webp" data-i18n-alt="software.1.alt" alt="VeloFox dispatcher dashboard with live booking totals and a fleet telemetry map" width="1200" height="750" loading="lazy" decoding="async">
-            <span class="software-shot__view" data-i18n="software.view">Operator sign-in →</span>
-          </div>
-          <div class="software-shot__body">
-            <span class="software-shot__num" data-i18n="software.1.num">01 · Dispatch</span>
-            <h3 data-i18n="software.1.title">Command dashboard</h3>
-            <p data-i18n="software.1.desc">Live booking status, fleet GPS, and assignment tools in one command view.</p>
-          </div>
-        </a>
-
-        <a class="software-shot software-shot--flip reveal" href="/driver.html" style="--i: 1" data-i18n-aria-label="software.2.aria" aria-label="Open the chauffeur sign-in">
-          <div class="software-shot__frame">
-            <img src="/assets/screenshots/chauffeur-portal.webp" data-i18n-alt="software.2.alt" alt="VeloFox chauffeur portal showing an active trip manifest with pickup and drop-off details" width="1200" height="750" loading="lazy" decoding="async">
-            <span class="software-shot__view" data-i18n="software.viewDriver">Driver sign-in →</span>
-          </div>
-          <div class="software-shot__body">
-            <span class="software-shot__num" data-i18n="software.2.num">02 · Chauffeur</span>
-            <h3 data-i18n="software.2.title">Driver manifest</h3>
-            <p data-i18n="software.2.desc">Assigned trips, pickup details, and status updates synced straight to dispatch.</p>
-          </div>
-        </a>
-
-        <a class="software-shot reveal" href="/client.html" style="--i: 2" data-i18n-aria-label="software.3.aria" aria-label="Open the client sign-in">
-          <div class="software-shot__frame">
-            <img src="/assets/screenshots/client-portal.webp" data-i18n-alt="software.3.alt" alt="VeloFox client portal listing recent trips with vehicles, drivers, and route details" width="1200" height="750" loading="lazy" decoding="async">
-            <span class="software-shot__view" data-i18n="software.viewClient">Client sign-in →</span>
-          </div>
-          <div class="software-shot__body">
-            <span class="software-shot__num" data-i18n="software.3.num">03 · Client</span>
-            <h3 data-i18n="software.3.title">Trip portal</h3>
-            <p data-i18n="software.3.desc">Self-service ride history, receipts, and feedback, no phone call needed.</p>
-          </div>
-        </a>
-      </div>
-
-      <div class="project-band" id="project">
-        <div>
-          <span class="eyebrow" data-i18n="project.eyebrow">Project</span>
-          <h2 data-i18n="project.title">Reservation intake disabled</h2>
-          <p data-i18n="project.lead">No personal, trip, contact, location, flight, vehicle, payment, or reservation data is requested. No new sample data has been added.</p>
-        </div>
-        <a class="btn btn-primary" href="/project.html" data-i18n="project.cta">Project details</a>
-      </div>
-    </section>
-
-  <section class="pricing-section" aria-labelledby="pricing-heading">
-    <div class="section-head reveal">
-      <span class="eyebrow">Pricing tiers</span>
-      <h2 id="pricing-heading">Simple tiers that scale with your fleet</h2>
-      <p class="pricing-sub">Three plans for every size, from pay-as-you-go rides to enterprise fleet integrations.</p>
-    </div>
-    <div class="pricing-grid">
-      <div class="pricing-card">
-        <span class="pricing-card__num">01</span>
-        <h3 class="pricing-card__name">Dispatcher</h3>
-        <p class="pricing-card__price">Per completed ride</p>
-        <ul class="pricing-card__features">
-          <li>Live dispatch board</li>
-          <li>Bookings from web &amp; API</li>
-          <li>Basic reporting</li>
-        </ul>
-        <a class="pricing-card__cta" href="/project.html">Project details</a>
-      </div>
-      <div class="pricing-card pricing-card--featured">
-        <span class="pricing-card__num">02</span>
-        <h3 class="pricing-card__name">Pro</h3>
-        <p class="pricing-card__price">Flat monthly rate, unlimited bookings</p>
-        <ul class="pricing-card__features">
-          <li>Unlimited bookings</li>
-          <li>Priority dispatch &amp; driver sign-on</li>
-          <li>Phone &amp; email support</li>
-          <li>Advanced fleet filters</li>
-        </ul>
-        <a class="pricing-card__cta" href="/project.html">Project details</a>
-      </div>
-      <div class="pricing-card">
-        <span class="pricing-card__num">03</span>
-        <h3 class="pricing-card__name">Enterprise</h3>
-        <p class="pricing-card__price">Custom contract, integrations &amp; SLAs</p>
-        <ul class="pricing-card__features">
-          <li>Dedicated account manager</li>
-          <li>Integrations (SSO, calendars, APIs)</li>
-          <li>SLAs, training &amp; data export</li>
-        </ul>
-        <a class="pricing-card__cta" href="/project.html">Project details</a>
-      </div>
-    </div>
-  </section>
-
   </main>
 
-    <footer class="site-footer">
-      <div class="site-footer__brand">
-        <img class="topbar-logo" src="/images/VeloFox.png" alt="VeloFox">
-        <span>
-          <span class="site-footer__name">VeloFox Dispatch</span>
-          <span class="site-footer__sub" data-i18n="brand.sub">Dispatch software for chauffeur fleets</span>
-        </span>
-      </div>
-
-      <nav class="site-footer__links" aria-label="Footer">
-        <a href="/#software" data-i18n="nav.platform">The platform</a>
-        <a href="/pricing.html" data-i18n="nav.pricing">Pricing</a>
-        <a href="/project.html" data-i18n="footer.project">Project details</a>
-        <a href="/client.html" data-i18n="footer.client">Client portal</a>
-        <a href="/dashboard.html" data-i18n="footer.dispatch">Dispatch</a>
-        <a href="/driver.html" data-i18n="footer.portal">Chauffeur portal</a>
-      </nav>
-
-      <nav class="site-footer__links" aria-label="Legal and company">
-        <a href="/about.html" data-i18n="nav.about">About us</a>
-        <a href="/contact.html" data-i18n="footer.contact">Contact</a><span>·</span>
+  <footer class="site-footer shared-footer">
+  <div class="site-footer__brand">
+    <img src="/images/velofox-logo.svg" alt="" width="32" height="32">
+    <span>
+      <span class="site-footer__name">VeloFox Dispatch</span>
+      <span class="site-footer__sub">Dispatch software for chauffeur fleets</span>
+    </span>
+  </div>
+  <nav class="site-footer__links" aria-label="Footer">
+    <a href="/">Home</a>
+    <a href="/#software">The platform</a>
+    <a href="/pricing.html">Pricing</a>
     <a href="/project.html">Project details</a>
-        <a href="/legal.html#terms" data-i18n="legal.terms">Terms</a>
-        <a href="/legal.html#privacy" data-i18n="legal.privacy">Privacy</a>
-        <a href="/legal.html#cancellation" data-i18n="legal.cancellation">Cancellation policy</a>
-      </nav>
+    <a href="/booking.html">Reservation status</a>
+    <a href="/fleet.html">Fleet</a>
+  </nav>
+  <nav class="site-footer__links" aria-label="Company and legal">
+    <a href="/about.html">About us</a>
+    <a href="/contact.html">Contact</a>
+    <a href="/legal.html#terms">Terms</a>
+    <a href="/legal.html#privacy">Privacy</a>
+    <a href="/legal.html#cancellation">Cancellation policy</a>
+  </nav>
+  <nav class="site-footer__links" aria-label="Portals">
+    <a href="/dashboard.html">Dispatch</a>
+    <a href="/driver.html">Chauffeur portal</a>
+    <a href="/client.html">Client portal</a>
+    <a href="/login.html">Sign in</a>
+  </nav>
+  <p class="site-footer__meta">© 2026 VeloFox Dispatch</p>
+</footer>
 
-      <div class="site-footer__meta">
-        <span data-i18n="footer.region">New York · New Jersey</span>
-        <span data-i18n="footer.copyright">© 2026 VeloFox Dispatch</span>
-      </div>
-    </footer>
-
-  <script src="/js/premium.js"></script>
   <script src="/js/i18n.js"></script>
   <script src="/js/a11y.js"></script>
 </body>
