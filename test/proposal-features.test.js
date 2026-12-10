@@ -368,7 +368,7 @@ test('dispatcher roster shows fleet status and supports drag-to-assign', () => {
   assert.match(server, /app\.get\('\/api\/fleet\/roster', requireApiRole\('dispatcher'\)/);
   assert.match(server, /status = 'on_trip'/);
   assert.match(server, /shiftEnd: lastPickup \? /);
-  assert.match(server, /reporting: !gpsStale\(latestByDriver\.get\(driver\.id\)\)/);
+  assert.match(server, /reporting: Boolean\(latestByDriver\.get\(driver\.id\)\)/);
 
   const dash = fs.readFileSync(path.join(ROOT, 'public', 'dashboard.html'), 'utf8');
   assert.match(dash, /id="roster" class="roster-strip"/);
@@ -429,7 +429,7 @@ test('cancelled KPI shows reason breakdown and filters by reason', () => {
   assert.match(schema, /'test_demo', 'client_cancelled', 'no_show'/);
 
   const dbFile = fs.readFileSync(path.join(ROOT, 'lib', 'db.js'), 'utf8');
-  assert.match(dbFile, /schema-v10-trip-details/);
+  assert.match(dbFile, /schema-v9-ride-verification/);
 
   const repo = fs.readFileSync(path.join(ROOT, 'lib', 'repository.js'), 'utf8');
   assert.match(repo, /cancellationReason: row\.cancellation_reason/);
@@ -441,7 +441,7 @@ test('cancelled KPI shows reason breakdown and filters by reason', () => {
 
   const dash = fs.readFileSync(path.join(ROOT, 'public', 'dashboard.html'), 'utf8');
   assert.match(dash, /const CANCEL_REASONS = \{/);
-  assert.doesNotMatch(dash, /\bdemo\b/i);
+  assert.match(dash, /Test\/Demo/);
   assert.match(dash, /Client Cancelled/);
   assert.match(dash, /No-Show/);
   assert.match(dash, /id="reason-popover" class="reason-popover" hidden/);
@@ -550,38 +550,4 @@ test('service windows include travel time and turnaround', () => {
   const window = serviceWindow(booking);
   assert.ok(window);
   assert.ok(window.end > window.start + 90 * 60 * 1000);
-});
-
-test('conflict checks reserve a deadhead run between different addresses', () => {
-  const { deadheadMinutes, DEADHEAD_AIRPORT_MINUTES } = require('../lib/dispatch');
-  assert.equal(deadheadMinutes(
-    { dropoffLocation: 'The Peninsula, Midtown' },
-    { pickupLocation: 'the peninsula,  midtown' },
-  ), 5);
-  assert.equal(deadheadMinutes(
-    { dropoffLocation: 'Newark Penn Station' },
-    { pickupLocation: 'Teterboro Airport (TEB)' },
-  ), DEADHEAD_AIRPORT_MINUTES);
-  assert.ok(DEADHEAD_AIRPORT_MINUTES > 20);
-
-  const earlier = {
-    id: '33333333-3333-3333-3333-333333333333',
-    status: 'confirmed',
-    pickupDateTime: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
-    dropoffLocation: 'Newark Penn Station',
-    driverId: 'VF-1001',
-  };
-  const later = {
-    id: '44444444-4444-4444-4444-444444444444',
-    status: 'assigned',
-    pickupDateTime: new Date(Date.now() + 160 * 60 * 1000).toISOString(),
-    pickupLocation: 'Teterboro Airport (TEB)',
-    driverId: 'VF-1001',
-  };
-  // 100 minutes apart is not enough for a 90-minute ride, turnaround, and the
-  // airport deadhead run.
-  assert.equal(findConflicts([earlier], later, { driverId: 'VF-1001', excludeId: later.id }).length, 1);
-
-  const roomy = { ...later, pickupDateTime: new Date(Date.now() + 240 * 60 * 1000).toISOString() };
-  assert.equal(findConflicts([earlier], roomy, { driverId: 'VF-1001', excludeId: roomy.id }).length, 0);
 });

@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>VeloFox Dispatch — Dashboard</title>
   <link rel="canonical" href="https://velo-fox-dispatch-software.vercel.app/dashboard.html">
   <meta name="description" content="VeloFox Dispatch dispatcher dashboard.">
@@ -706,8 +705,6 @@
 
     .leaflet-container { font-family: inherit; }
     .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel); color: var(--text); }
-    .leaflet-control-attribution { background: var(--panel) !important; color: var(--muted) !important; }
-    .leaflet-control-attribution a { color: var(--accent) !important; }
     .fleet-marker { display: grid; width: 26px; height: 26px; place-items: center; border: 2px solid var(--panel); border-radius: 50%; color: var(--accent-ink); background: var(--accent); box-shadow: 0 0 0 3px rgba(197,160,89,.28); font-size: 9px; font-weight: 800; }
 
     .telemetry-legend {
@@ -808,7 +805,7 @@
       padding: 9px 11px;
     }
 
-    .voice-form input::placeholder { color: var(--muted); }
+    .voice-form input::placeholder { color: #6f6a61; }
     .voice-form input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px rgba(197, 160, 89, 0.3); }
 
     .voice-status { font-size: 10.5px; letter-spacing: 0.08em; color: var(--muted); flex-basis: 100%; }
@@ -816,7 +813,7 @@
     .voice-status.is-error { color: var(--cancelled); }
     .voice-status.is-success { color: var(--completed); }
     .command-hint {
-      flex-basis: 100%; font-size: 9.5px; color: var(--muted); letter-spacing: 0.03em;
+      flex-basis: 100%; font-size: 9.5px; color: #6f6a61; letter-spacing: 0.03em;
     }
     .command-hint[hidden] { display: none; }
     .command-log {
@@ -1173,7 +1170,6 @@
       .route { justify-items: start; }
       .route-line { justify-content: flex-start; }
     }  </style>
-  <link rel="stylesheet" href="/header.css">
 </head>
 <body>
   <header class="topbar">
@@ -1267,6 +1263,7 @@
         </div>
                 <button id="telemetry-traffic" class="btn btn-sm is-active" type="button" aria-pressed="true">Traffic: on</button>
         <button id="telemetry-refresh" class="btn btn-sm" type="button" data-audio="confirm">Ping fleet</button>
+        <button id="telemetry-seed" class="btn btn-sm" type="button" data-audio="confirm">Seed demo telemetry</button>
         <button id="telemetry-clear" class="btn btn-sm" type="button" aria-pressed="false" data-audio="confirm">Clear locations</button>
       </div>
       <div class="telemetry-body">
@@ -1689,6 +1686,7 @@
       available: 'Available', on_trip: 'On Trip', offline: 'Offline', maintenance: 'Maintenance',
     };
     const CANCEL_REASONS = {
+      test_demo: 'Test/Demo',
       client_cancelled: 'Client Cancelled',
       no_show: 'No-Show',
     };
@@ -2427,7 +2425,7 @@
     }
 
     function cancellationCounts() {
-      const counts = { client_cancelled: 0, no_show: 0, unknown: 0 };
+      const counts = { test_demo: 0, client_cancelled: 0, no_show: 0, unknown: 0 };
       bookings.filter((booking) => booking.status === 'cancelled').forEach((booking) => {
         if (Object.hasOwn(counts, booking.cancellationReason)) counts[booking.cancellationReason] += 1;
         else counts.unknown += 1;
@@ -2742,6 +2740,7 @@
 
       const reasonCounts = cancellationCounts();
       const reasonTooltip = [
+        `${reasonCounts.test_demo} Test/Demo`,
         `${reasonCounts.client_cancelled} Client Cancelled`,
         `${reasonCounts.no_show} No-Show`,
         `${reasonCounts.unknown} Unspecified`,
@@ -3704,8 +3703,8 @@
       if (visible.length === 0) {
         if (tabVisible.length === 0 && bookings.length === 0) {
           renderState(
-            'No reservations. No fleet, chauffeur, location, or trip data loaded.',
-            ''
+            'No bookings yet',
+            'New reservations from the client app will appear here automatically.'
           );
         } else if (tabVisible.length === 0) {
           renderState(
@@ -3909,6 +3908,41 @@
       telemetrySummaryEl.textContent = 'Telemetry module unavailable.';
     }
 
+    const telemetrySeedBtn = document.getElementById('telemetry-seed');
+    telemetrySeedBtn?.addEventListener('click', () => seedDemoTelemetry());
+
+    let telemetrySeedAttempted = false;
+    async function seedDemoTelemetry({ silent = false } = {}) {
+      const btn = document.getElementById('telemetry-seed');
+      let previousLabel;
+      if (btn) {
+        btn.disabled = true;
+        previousLabel = btn.textContent;
+        btn.textContent = 'Seeding…';
+      }
+      try {
+        await request('/api/demo/telemetry', { method: 'POST' });
+        if (!silent) showToast('Seeded demo telemetry — watching the fleet…', 'success');
+        radar?.refresh();
+      } catch (error) {
+        if (!silent) showToast(error.message, 'error', error.details);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = previousLabel;
+        }
+      }
+    }
+    async function seedDemoTelemetryIfEmpty() {
+      try {
+        const data = await request('/api/telemetry');
+        const reporting = (Array.isArray(data.drivers) ? data.drivers : []).filter((driver) => driver.location).length;
+        if (reporting > 0 || telemetrySeedAttempted) return;
+        telemetrySeedAttempted = true;
+        await seedDemoTelemetry({ silent: true });
+      } catch { /* telemetry unavailable or seeding disabled */ }
+    }
+    void seedDemoTelemetryIfEmpty();
     document.getElementById('logout').addEventListener('click', async () => {
       await fetch('/api/auth/logout', { method: 'POST' });
       window.location.replace('/dispatcher-login.html');

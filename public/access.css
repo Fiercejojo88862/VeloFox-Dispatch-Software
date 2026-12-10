@@ -52,7 +52,7 @@ a { color: inherit; }
 h1, h2, p { margin-top: 0; }
 h1 { margin-bottom: 16px; font: 400 clamp(40px, 10vw, 66px)/1.02 Georgia, serif; letter-spacing: -.03em; }
 .intro-copy { margin-bottom: 24px; color: var(--muted); line-height: 1.7; }
-.trust-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
+.trust-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; color: #b7b2a8; font-size: 12px; }
 .trust-list li { display: flex; align-items: center; gap: 9px; }
 .trust-list li::before { width: 5px; height: 5px; border-radius: 50%; content: ""; background: var(--gold); }
 
@@ -66,10 +66,10 @@ h1 { margin-bottom: 16px; font: 400 clamp(40px, 10vw, 66px)/1.02 Georgia, serif;
 .form-intro { margin-bottom: 22px; color: var(--muted); font-size: 13px; line-height: 1.55; }
 .form { display: grid; gap: 15px; }
 .field { display: grid; gap: 8px; }
-label { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+label { color: #c9c4ba; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 input { width: 100%; min-height: 52px; padding: 0 15px; border: 1px solid #353535; border-radius: 10px; outline: 0; color: var(--text); background: #0d0d0d; }
 input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-wash); }
-.hint { margin: -2px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.hint { margin: -2px 0 0; color: #706e69; font-size: 11px; line-height: 1.45; }
 .text-link { color: var(--gold-bright); font-size: 12px; font-weight: 700; text-decoration: none; }
 .text-link:hover { text-decoration: underline; }
 .field-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -82,7 +82,7 @@ input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-wash);
 .submit:disabled { cursor: wait; opacity: .65; }
 .form-message { min-height: 20px; margin: 0; color: var(--danger); font-size: 12px; line-height: 1.45; }
 .form-message.is-success { color: var(--success); }
-.security-callout { margin: 0 0 20px; padding: 13px 14px; border: 1px solid rgba(197,160,89,.25); border-radius: 10px; color: var(--muted); background: var(--gold-wash); font-size: 11px; line-height: 1.55; }
+.security-callout { margin: 0 0 20px; padding: 13px 14px; border: 1px solid rgba(197,160,89,.25); border-radius: 10px; color: #bdb5a5; background: var(--gold-wash); font-size: 11px; line-height: 1.55; }
 .single-card { width: min(100%, 480px); margin: 0 auto; }
 
 @media (min-width: 820px) {

@@ -9,7 +9,6 @@ const db = require('./lib/db');
 const repo = require('./lib/repository');
 const textFilter = require('./lib/text-filter');
 const rideVerification = require('./lib/ride-verification');
-const { sendGmail } = require('./lib/gmail');
 
 const app = express();
 
@@ -47,16 +46,6 @@ const ADMIN_EMAILS = new Set(
 
 const VEHICLE_TYPES = ['sedan', 'suv', 'sprinter', 'limousine'];
 const VEHICLE_CAPACITIES = Object.freeze({ sedan: 3, suv: 6, sprinter: 15, limousine: 16 });
-// Large checked bags: a sedan trunk fits three; the Sprinter is limited by seat
-// rows rather than cargo volume, so it keeps a conservative twelve.
-const VEHICLE_LUGGAGE_CAPACITIES = Object.freeze({ sedan: 3, suv: 5, sprinter: 12, limousine: 8 });
-const TRIP_TYPES = ['point_to_point', 'hourly', 'round_trip', 'multi_stop'];
-const SERVICE_LEVELS = ['curbside', 'meet_greet'];
-const MAX_STOPS = 6;
-const MIN_CHARTER_HOURS = 2;
-const MAX_CHARTER_HOURS = 12;
-const AIRPORT_CODES = ['EWR', 'JFK', 'LGA', 'TEB'];
-const PRIVATE_AVIATION_FBOS = ['Signature', 'Jet Aviation', 'Meridian', 'Atlantic'];
 const BOOKING_STATUSES = [
   'pending',
   'confirmed',
@@ -69,8 +58,6 @@ const BOOKING_STATUSES = [
   'cancelled',
 ];
 const TERMINAL_STATUSES = new Set(['dropped_off', 'completed', 'cancelled']);
-const GPS_STALE_MS = 60_000;
-const DISPATCH_REMINDER_MS = 2 * 60 * 60 * 1000;
 const ACTIVE_BOOKING_STATUSES = new Set(['assigned', 'en_route', 'arrived', 'passenger_aboard']);
 const STATUS_TRANSITIONS = {
   pending: new Set(['confirmed', 'cancelled']),
@@ -119,25 +106,6 @@ async function refreshDriverRegistry(force = false) {
 
 // Rate-limit counters stay per instance; all durable state lives in PostgreSQL.
 const authAttempts = new Map();
-// Public booking submissions are throttled per client address. Like the auth
-// counters this is per instance, so it is a speed bump rather than a global
-// quota; the durable booking row plus the text filter are the real guard rails.
-const bookingAttempts = new Map();
-const BOOKING_RATE_WINDOW_MS = 10 * 60 * 1000;
-const BOOKING_RATE_MAX = 10;
-
-function consumeBookingQuota(req) {
-  const key = req.ip || 'local';
-  const now = Date.now();
-  const state = bookingAttempts.get(key);
-  if (!state || state.resetAt <= now) {
-    bookingAttempts.set(key, { count: 1, resetAt: now + BOOKING_RATE_WINDOW_MS });
-    return true;
-  }
-  if (state.count >= BOOKING_RATE_MAX) return false;
-  state.count += 1;
-  return true;
-}
 
 // Serverless platforms never hit `require.main`, so the schema is bootstrapped
 // lazily on the first request instead. The promise is cached per instance.
@@ -162,25 +130,6 @@ app.use((req, res, next) => {
   res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(), microphone=(), payment=()');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-  // Inline styles and the small inline theme bootstrap are part of the static
-  // pages, so 'unsafe-inline' stays for now; every external origin is listed
-  // explicitly instead of allowing *.
-  res.setHeader(
-    'Content-Security-Policy',
-    [
-      "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' https://unpkg.com",
-      "style-src 'self' 'unsafe-inline' https://unpkg.com",
-      "img-src 'self' data: https://images.pexels.com https://*.tile.openstreetmap.org https://unpkg.com",
-      "font-src 'self'",
-      "connect-src 'self' https://nominatim.openstreetmap.org",
-      "frame-src 'self'",
-      "object-src 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-      "frame-ancestors 'none'",
-    ].join('; ')
-  );
   next();
 });
 app.use(express.json());
@@ -239,26 +188,6 @@ function isPlainObject(value) {
 
 function normalizeEmail(value) {
   return typeof value === 'string' ? value.trim().toLowerCase() : value;
-}
-
-function optionalShortString(value, field, maxLength, errors) {
-  if (value == null || value === '') return null;
-  if (typeof value !== 'string') {
-    errors.push(`${field} must be a string or null.`);
-    return null;
-  }
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  if (trimmed.length > maxLength) {
-    errors.push(`${field} must not exceed ${maxLength} characters.`);
-    return null;
-  }
-  const filter = textFilter.checkFreeText(trimmed, field);
-  if (filter.errors.length > 0) {
-    errors.push(...filter.errors);
-    return null;
-  }
-  return trimmed;
 }
 
 function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
@@ -431,20 +360,6 @@ function requirePageAdmin() {
   };
 }
 
-/**
- * Driver profile edits and deletions are limited to the signed-in chauffeur who
- * owns the profile, or a dispatcher acting from the console. Driver
- * self-registration (POST /api/driver/profile) stays public so new chauffeurs
- * can join, but those two mutations must never run anonymously.
- */
-async function driverProfileAccess(req, driverId) {
-  const driverSession = await getAuthenticatedDriver(req);
-  if (driverSession && driverSession.id === driverId) return { allowed: true };
-  const user = await getAuthenticatedUser(req);
-  if (user && user.role === 'dispatcher') return { allowed: true };
-  return { allowed: false, signedIn: Boolean(driverSession || user) };
-}
-
 function authAttemptKey(req, role, email) {
   return `${req.ip || 'local'}:${role}:${email}`;
 }
@@ -519,38 +434,6 @@ async function sendEmail(to, subject, text) {
     console.error('[email] send failed:', error.message);
     return { sent: false, reason: error.message };
   }
-}
-
-const LEAD_NOTIFICATION_TO = process.env.LEADS_EMAIL || process.env.MAIL_FROM;
-
-async function sendLeadEmail(lead) {
-  const lines = [
-    'New demo request from the VeloFox site.',
-    '',
-    `Name: ${lead.name}`,
-    `Email: ${lead.email}`,
-    `Company: ${lead.company || '—'}`,
-    `Fleet size: ${lead.fleetSize == null ? '—' : lead.fleetSize}`,
-    `Plan: ${lead.plan || '—'}`,
-    '',
-    'Message:',
-    lead.message || '—',
-  ];
-  const subject = `Demo request — ${lead.company || lead.name}`;
-  const text = lines.join('\n');
-  const user = process.env.GMAIL_USER;
-  const password = process.env.GMAIL_APP_PASSWORD;
-  if (user || password) {
-    try {
-      const to = process.env.LEADS_EMAIL;
-      if (!user || !password || !to) throw new Error('Gmail demo email settings are incomplete');
-      await sendGmail({ user, password, to, subject, text });
-    } catch (error) {
-      console.error('[leads] Gmail notification failed:', error.message);
-    }
-    return;
-  }
-  await sendEmail(LEAD_NOTIFICATION_TO, subject, text);
 }
 
 async function sendDriverJobEmail(booking) {
@@ -799,7 +682,7 @@ function validateDriverLocation(value) {
  * Validates a booking payload and returns { errors, value }.
  * `value` is the normalized record to persist; only known fields are kept.
  */
-function validateBooking(body, options = {}) {
+function validateBooking(body) {
   const errors = [];
 
   if (!isPlainObject(body)) {
@@ -896,82 +779,6 @@ function validateBooking(body, options = {}) {
     errors.push(`clientPhone must not exceed ${MAX_PHONE_LENGTH} characters.`);
   }
 
-  const luggageCount = body.luggageCount == null ? 0 : Number(body.luggageCount);
-  if (!Number.isInteger(luggageCount) || luggageCount < 0 || luggageCount > 20) {
-    errors.push('luggageCount must be an integer between 0 and 20.');
-  } else if (VEHICLE_TYPES.includes(vehicleType) && luggageCount > VEHICLE_LUGGAGE_CAPACITIES[vehicleType]) {
-    errors.push(`${vehicleType} fits up to ${VEHICLE_LUGGAGE_CAPACITIES[vehicleType]} large suitcases; choose a larger class or split the luggage.`);
-  }
-
-  const tripType = typeof body.tripType === 'string' ? body.tripType.trim().toLowerCase() : 'point_to_point';
-  if (!TRIP_TYPES.includes(tripType)) {
-    errors.push(`tripType must be one of: ${TRIP_TYPES.join(', ')}.`);
-  }
-
-  let charterHours = null;
-  if (tripType === 'hourly') {
-    const hours = Number(body.charterHours);
-    if (!Number.isFinite(hours) || hours < MIN_CHARTER_HOURS || hours > MAX_CHARTER_HOURS) {
-      errors.push(`Hourly charters require charterHours between ${MIN_CHARTER_HOURS} and ${MAX_CHARTER_HOURS}.`);
-    } else {
-      charterHours = Math.round(hours * 100) / 100;
-    }
-  }
-
-  let returnDateTime = null;
-  if (tripType === 'round_trip') {
-    if (!isNonEmptyString(body.returnDateTime, 100)) {
-      errors.push('Round trips require a returnDateTime.');
-    } else {
-      const returnTimestamp = Date.parse(body.returnDateTime);
-      if (Number.isNaN(returnTimestamp)) {
-        errors.push('returnDateTime must be a valid date/time string.');
-      } else if (Number.isFinite(pickupTimestamp) && returnTimestamp <= pickupTimestamp) {
-        errors.push('returnDateTime must be after the pickup time.');
-      } else {
-        returnDateTime = new Date(returnTimestamp).toISOString();
-      }
-    }
-  }
-
-  const stops = [];
-  if (body.stops != null) {
-    if (!Array.isArray(body.stops)) {
-      errors.push('stops must be an array of addresses.');
-    } else if (body.stops.length > MAX_STOPS) {
-      errors.push(`A trip can include at most ${MAX_STOPS} intermediate stops.`);
-    } else {
-      body.stops.forEach((stop, index) => {
-        if (!isNonEmptyString(stop, MAX_TEXT_LENGTH)) {
-          errors.push(`stops[${index}] must be a non-empty address (max ${MAX_TEXT_LENGTH} characters).`);
-          return;
-        }
-        const filter = textFilter.checkLocation(stop, `stops[${index}]`);
-        if (filter.errors.length > 0) {
-          errors.push(...filter.errors);
-          return;
-        }
-        stops.push(stop.trim());
-      });
-    }
-  }
-  if (tripType === 'multi_stop' && stops.length === 0) {
-    errors.push('Multi-stop trips require at least one intermediate stop.');
-  }
-
-  const airline = optionalShortString(body.airline, 'airline', 80, errors);
-  const flightNumber = optionalShortString(body.flightNumber, 'flightNumber', 20, errors);
-  const terminal = optionalShortString(body.terminal, 'terminal', 20, errors);
-  const fbo = optionalShortString(body.fbo, 'fbo', 80, errors);
-  const tailNumber = optionalShortString(body.tailNumber, 'tailNumber', 20, errors);
-
-  const serviceLevel = body.serviceLevel == null || body.serviceLevel === ''
-    ? null
-    : String(body.serviceLevel).trim().toLowerCase();
-  if (serviceLevel !== null && !SERVICE_LEVELS.includes(serviceLevel)) {
-    errors.push(`serviceLevel must be one of: ${SERVICE_LEVELS.join(', ')}.`);
-  }
-
   const preferredDriverId = normalizeDriverId(body.preferredDriverId);
   if (preferredDriverId != null && !isNonEmptyString(preferredDriverId, MAX_DRIVER_ID_LENGTH)) {
     errors.push(`preferredDriverId must be a non-empty string (max ${MAX_DRIVER_ID_LENGTH} characters) or null.`);
@@ -984,15 +791,11 @@ function validateBooking(body, options = {}) {
     errors.push('assignedVehicle must be a non-empty string or null.');
   }
 
-  // Fares are authoritative on the server. A public booking never supplies its
-  // own price; only trusted, dispatcher-originated calls may pass one.
-  let normalizedPricing = tripType === 'hourly'
-    ? pricing.defaultHourlyPricing(charterHours || MIN_CHARTER_HOURS)
-    : pricing.defaultPricing(vehicleType);
-  if (options.allowPricing === true && body.pricing !== undefined && body.pricing !== null) {
+  let normalizedPricing = null;
+  if (body.pricing !== undefined && body.pricing !== null) {
     const result = pricing.normalizePricing(body.pricing);
     errors.push(...result.errors);
-    if (result.value) normalizedPricing = result.value;
+    normalizedPricing = result.value;
   }
 
   if (errors.length > 0) {
@@ -1016,17 +819,6 @@ function validateBooking(body, options = {}) {
       preferredDriverId: preferredDriverId == null ? null : preferredDriverId,
       clientPhone: typeof clientPhone === 'string' && clientPhone.trim() ? clientPhone.trim() : null,
       assignedVehicle: assignedVehicle == null ? null : assignedVehicle.trim(),
-      tripType,
-      charterHours,
-      returnDateTime,
-      stops,
-      airline,
-      flightNumber,
-      terminal,
-      serviceLevel,
-      fbo,
-      tailNumber,
-      luggageCount,
       pricing: normalizedPricing || pricing.defaultPricing(vehicleType),
     },
   };
@@ -1180,14 +972,6 @@ app.get('/api/health', async (req, res) => {
     console.error('[health] database check failed:', error.message);
     res.status(503).json({ status: 'error', message: 'VeloFox Dispatch API cannot reach its database.', database: 'unavailable' });
   }
-});
-
-app.get('/api/version', (req, res) => {
-  res.json({
-    version: process.env.VERCEL_GIT_COMMIT_SHA || process.env.VELOFOX_COMMIT || 'dev',
-    environment: process.env.VERCEL_ENV || process.env.NODE_ENV || 'development',
-    deployedAt: process.env.VERCEL_DEPLOYMENT_ID ? null : new Date().toISOString(),
-  });
 });
 
 app.post('/api/auth/register', async (req, res) => {
@@ -1740,15 +1524,6 @@ app.post('/api/driver/profile', async (req, res) => {
 
 app.patch('/api/driver/profile/:id', async (req, res) => {
   const driverId = normalizeDriverId(req.params.id);
-  const access = await driverProfileAccess(req, driverId);
-  if (!access.allowed) {
-    return res.status(access.signedIn ? 403 : 401).json({
-      error: access.signedIn
-        ? 'This session cannot edit that driver profile.'
-        : 'Chauffeur sign in is required.',
-    });
-  }
-
   const existing = await repo.getDriverRecord(driverId);
   if (!existing || existing.deletedAt) return res.status(404).json({ error: 'Driver profile not found.' });
 
@@ -1771,15 +1546,6 @@ app.patch('/api/driver/profile/:id', async (req, res) => {
 
 app.delete('/api/driver/profile/:id', async (req, res) => {
   const driverId = normalizeDriverId(req.params.id);
-  const access = await driverProfileAccess(req, driverId);
-  if (!access.allowed) {
-    return res.status(access.signedIn ? 403 : 401).json({
-      error: access.signedIn
-        ? 'This session cannot delete that driver profile.'
-        : 'Chauffeur sign in is required.',
-    });
-  }
-
   const existing = await repo.getDriverRecord(driverId);
   if (!existing || existing.deletedAt) return res.status(404).json({ error: 'Driver profile not found.' });
 
@@ -1995,23 +1761,6 @@ app.get('/api/client/trips', requireApiRole('client'), async (req, res) => {
   res.json({ user: publicUser(req.authUser), trips });
 });
 
-app.post('/api/client/trips/:id/cancel', requireApiRole('client'), async (req, res) => {
-  const booking = await repo.getBooking(req.params.id);
-  if (!booking || booking.clientEmail !== req.authUser.email) {
-    return res.status(404).json({ error: 'Trip was not found.' });
-  }
-  if (!['pending', 'confirmed'].includes(booking.status)) {
-    return res.status(409).json({ error: 'This trip can no longer be cancelled online. Call dispatch.' });
-  }
-  const updated = await repo.updateBooking(booking.id, {
-    status: 'cancelled',
-    cancellationReason: 'client_cancelled',
-  });
-  await audit(req, 'booking.client_cancelled', booking.id, { hadDriver: Boolean(booking.driverId) });
-  await sendClientRideEmail(updated, 'cancelled');
-  res.json(updated);
-});
-
 app.post('/api/client/trips/:id/review', requireApiRole('client'), async (req, res) => {
   const booking = await repo.getBooking(req.params.id);
   if (!booking || booking.clientEmail !== req.authUser.email) {
@@ -2060,55 +1809,6 @@ app.post('/api/fleet/ping', requireApiRole('dispatcher'), async (req, res) => {
   res.status(201).json({ pinged, at: new Date().toISOString() });
 });
 
-function gpsStale(fix) {
-  if (!fix || !fix.recordedAt) return true;
-  const recordedAt = Date.parse(fix.recordedAt);
-  if (Number.isNaN(recordedAt)) return true;
-  return Date.now() - recordedAt > GPS_STALE_MS;
-}
-
-function dispatchReminders(bookings, now = Date.now()) {
-  return bookings.filter((booking) => {
-    if (!['pending', 'confirmed'].includes(booking.status)) return false;
-    const pickup = Date.parse(booking.pickupDateTime);
-    if (Number.isNaN(pickup)) return false;
-    if (pickup < now - 5 * 60_000) return false;
-    return pickup - now <= DISPATCH_REMINDER_MS;
-  });
-}
-
-app.get('/api/dispatch/reminders', requireApiRole('dispatcher'), async (req, res) => {
-  const bookings = await repo.listBookings();
-  const reminders = dispatchReminders(bookings).map((booking) => ({
-    id: booking.id,
-    confirmationCode: booking.confirmationCode,
-    clientName: booking.clientName,
-    pickupDateTime: booking.pickupDateTime,
-    pickupLocation: booking.pickupLocation,
-    dropoffLocation: booking.dropoffLocation,
-    status: booking.status,
-    verificationStatus: booking.verificationStatus,
-    driverId: booking.driverId,
-    minutesToPickup: Math.round((Date.parse(booking.pickupDateTime) - Date.now()) / 60_000),
-  }));
-  res.json({ generatedAt: new Date().toISOString(), withinMinutes: DISPATCH_REMINDER_MS / 60_000, reminders });
-});
-
-app.post('/api/dispatch/reminders/notify', requireApiRole('dispatcher'), async (req, res) => {
-  const bookings = dispatchReminders(await repo.listBookings());
-  const lines = bookings.map((booking) => {
-    const minutes = Math.round((Date.parse(booking.pickupDateTime) - Date.now()) / 60_000);
-    return `${booking.confirmationCode || booking.id.slice(0, 8)} · ${booking.clientName || 'Guest'} · ${booking.pickupLocation} → ${booking.dropoffLocation} · pickup in ${Math.max(0, minutes)} min · ${booking.verificationStatus || 'unreviewed'} · ${booking.status}`;
-  });
-  await sendEmail(
-    req.authUser.email,
-    `VeloFox: ${bookings.length} ride${bookings.length === 1 ? '' : 's'} need attention in 2 hours`,
-    ['Two-hour dispatch reminder', '', ...lines, '', 'Review pending rides in dispatch.'].join('\n'),
-  );
-  await audit(req, 'dispatch.reminders_notified', null, { count: bookings.length });
-  res.json({ sent: true, count: bookings.length });
-});
-
 app.get('/api/telemetry', requireApiRole('dispatcher'), async (req, res) => {
   const [latestByDriver, activeTripRows, totalPings] = await Promise.all([
     repo.latestTelemetryByDriver(),
@@ -2129,10 +1829,6 @@ app.get('/api/telemetry', requireApiRole('dispatcher'), async (req, res) => {
           heading: fix.heading,
           speed: fix.speed,
           recordedAt: fix.recordedAt,
-          stale: gpsStale(fix),
-          staleForMinutes: fix.recordedAt
-            ? Math.max(0, Math.round((Date.now() - Date.parse(fix.recordedAt)) / 60_000))
-            : null,
         }
         : null,
     };
@@ -2179,8 +1875,7 @@ app.get('/api/fleet/roster', requireApiRole('dispatcher'), async (req, res) => {
       vehicle: current?.assignedVehicle || null,
       vehicleClass: current?.vehicleType || null,
       shiftEnd: lastPickup ? new Date(lastPickup + 60 * 60 * 1000).toISOString() : null,
-      reporting: !gpsStale(latestByDriver.get(driver.id)),
-      gpsStale: gpsStale(latestByDriver.get(driver.id)),
+      reporting: Boolean(latestByDriver.get(driver.id)),
       tripId: current?.id || null,
     };
   });
@@ -2343,7 +2038,7 @@ app.post('/api/admin/drivers/:id/revoke-access', requireApiAdmin(), async (req, 
   res.json({ ok: true });
 });
 
-app.get('/api/drivers/:driverId', requireApiRole('dispatcher'), async (req, res) => {
+app.get('/api/drivers/:driverId', async (req, res) => {
   const driverId = normalizeDriverId(req.params.driverId);
 
   if (!isNonEmptyString(driverId, MAX_DRIVER_ID_LENGTH)) {
@@ -2366,9 +2061,7 @@ app.get('/api/drivers/:driverId', requireApiRole('dispatcher'), async (req, res)
     return res.status(404).json({ error: `Driver ID "${driverId}" was not recognized.` });
   }
 
-  // The dispatch board only needs the display name and availability. Phone
-  // numbers, access-code metadata, and database timestamps stay server-side.
-  res.json({ id: driver.id, name: driver.name, status: driver.status });
+  res.json(driver);
 });
 
 app.get('/api/drivers/:driverId/manifest', async (req, res) => {
@@ -2415,36 +2108,7 @@ app.get('/api/drivers/:driverId/manifest', async (req, res) => {
   res.json({ driver, driverId, trips: manifest, completedToday, dispatchPingAt, updatedAt: new Date().toISOString() });
 });
 
-function generateConfirmationCode() {
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = '';
-  for (let i = 0; i < 6; i += 1) code += alphabet[crypto.randomInt(0, alphabet.length)];
-  return `VF-${code}`;
-}
-
-function bookingTrackingToken() {
-  return crypto.randomBytes(18).toString('base64url');
-}
-
-function trackingExpiryFor(pickupDateTime) {
-  const pickup = Date.parse(pickupDateTime);
-  const base = Number.isFinite(pickup) ? Math.max(pickup, Date.now()) : Date.now();
-  return new Date(base + 48 * 60 * 60 * 1000).toISOString();
-}
-
 app.post('/api/bookings', async (req, res) => {
-  if (!consumeBookingQuota(req)) {
-    return res.status(429).json({ error: 'Too many booking requests. Call dispatch or try again in a few minutes.' });
-  }
-
-  const idempotencyKey = String(req.get('Idempotency-Key') || req.body?.idempotencyKey || '')
-    .trim()
-    .slice(0, 120);
-  if (idempotencyKey) {
-    const duplicate = await repo.findBookingByIdempotencyKey(idempotencyKey);
-    if (duplicate) return res.status(200).json(duplicate);
-  }
-
   const { errors, value } = validateBooking(req.body);
 
   if (errors.length > 0) {
@@ -2466,119 +2130,19 @@ app.post('/api/bookings', async (req, res) => {
     clientName: clientUser?.name || value.clientName,
   }, existingBookings, { authenticated: Boolean(clientUser) });
 
-  let booking = null;
-  for (let attempt = 0; attempt < 3 && !booking; attempt += 1) {
-    try {
-      booking = await repo.createBooking({
-        ...value,
-        status: 'pending',
-        driverId: null,
-        assignedVehicle: null,
-        clientEmail: clientUser?.email || value.clientEmail,
-        clientName: clientUser?.name || value.clientName,
-        verificationStatus: 'unreviewed',
-        riskFlags,
-        idempotencyKey: idempotencyKey || null,
-        confirmationCode: generateConfirmationCode(),
-        trackingToken: bookingTrackingToken(),
-        trackingExpiresAt: trackingExpiryFor(value.pickupDateTime),
-      });
-    } catch (error) {
-      if (error.code === '23505' && idempotencyKey) {
-        const duplicate = await repo.findBookingByIdempotencyKey(idempotencyKey);
-        if (duplicate) return res.status(200).json(duplicate);
-      }
-      if (error.code === '23505' && attempt < 2) continue;
-      throw error;
-    }
-  }
+  const booking = await repo.createBooking({
+    ...value,
+    status: 'pending',
+    driverId: null,
+    assignedVehicle: null,
+    clientEmail: clientUser?.email || value.clientEmail,
+    clientName: clientUser?.name || value.clientName,
+    verificationStatus: 'unreviewed',
+    riskFlags,
+  });
 
   await sendClientRideEmail(booking, 'booking_received');
   res.status(201).json(booking);
-});
-
-// Public, read-only passenger tracking. Possession of the unguessable token is
-// the credential, so the payload is deliberately limited to what a passenger
-// would see on their own confirmation screen.
-// Guests who lose the confirmation screen can recover their tracking link with
-// the confirmation code plus the email the ride was booked under.
-app.post('/api/track/lookup', async (req, res) => {
-  if (!consumeBookingQuota(req)) {
-    return res.status(429).json({ error: 'Too many lookups. Try again in a few minutes.' });
-  }
-  const code = typeof req.body?.confirmationCode === 'string'
-    ? req.body.confirmationCode.trim().toUpperCase()
-    : '';
-  const email = normalizeEmail(req.body?.email);
-  if (!/^VF-[A-Z0-9]{6}$/.test(code) || !isNonEmptyString(email, 254)) {
-    return res.status(400).json({ error: 'Enter the confirmation code from your email and the booking email address.' });
-  }
-  const booking = await repo.findBookingByConfirmationCode(code);
-  if (!booking || normalizeEmail(booking.clientEmail) !== email) {
-    return res.status(404).json({ error: 'No ride matches that code and email.' });
-  }
-  if (!booking.trackingToken) {
-    return res.status(410).json({ error: 'That ride no longer has a tracking link. Contact dispatch.' });
-  }
-  res.json({ trackingToken: booking.trackingToken, confirmationCode: booking.confirmationCode });
-});
-
-app.get('/api/track/:token', async (req, res) => {
-  const booking = await repo.findBookingByTrackingToken(req.params.token);
-  if (!booking) return res.status(404).json({ error: 'Tracking link is invalid or has expired.' });
-  const driver = booking.driverId ? await repo.getDriverRecord(booking.driverId).catch(() => null) : null;
-  res.json({
-    confirmationCode: booking.confirmationCode,
-    status: booking.status,
-    pickupLocation: booking.pickupLocation,
-    dropoffLocation: booking.dropoffLocation,
-    pickupDateTime: booking.pickupDateTime,
-    returnDateTime: booking.returnDateTime,
-    flightNumber: booking.flightNumber,
-    terminal: booking.terminal,
-    fbo: booking.fbo,
-    vehicleType: booking.vehicleType,
-    chauffeur: driver ? { name: driver.name, phone: driver.phone || null } : null,
-    trackingExpiresAt: booking.trackingExpiresAt,
-  });
-});
-
-app.post('/api/leads', async (req, res) => {
-  if (!consumeBookingQuota(req)) {
-    return res.status(429).json({ error: 'Too many requests. Try again in a few minutes.' });
-  }
-  const body = isPlainObject(req.body) ? req.body : {};
-  const errors = [];
-  const name = typeof body.name === 'string' ? body.name.trim() : '';
-  const email = normalizeEmail(body.email);
-  const company = typeof body.company === 'string' ? body.company.trim() : '';
-  const message = typeof body.message === 'string' ? body.message.trim() : '';
-  const plan = typeof body.plan === 'string' ? body.plan.trim().toLowerCase() : '';
-  const fleetSize = body.fleetSize == null || body.fleetSize === '' ? null : Number(body.fleetSize);
-
-  if (!isNonEmptyString(name, 120)) errors.push('Name is required and must not exceed 120 characters.');
-  else errors.push(...textFilter.checkPersonName(name, 'Name').errors);
-  if (!isNonEmptyString(email, 254) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push('A valid email address is required.');
-  if (company && company.length > 160) errors.push('Company must not exceed 160 characters.');
-  if (message && message.length > 2000) errors.push('Message must not exceed 2000 characters.');
-  if (company) errors.push(...textFilter.checkFreeText(company, 'Company').errors);
-  if (message) errors.push(...textFilter.checkFreeText(message, 'Message').errors);
-  if (plan && !['dispatcher', 'pro', 'enterprise'].includes(plan)) errors.push('plan is not recognised.');
-  if (fleetSize !== null && (!Number.isInteger(fleetSize) || fleetSize < 1 || fleetSize > 500)) {
-    errors.push('fleetSize must be a whole number between 1 and 500.');
-  }
-
-  if (errors.length > 0) return res.status(400).json({ error: 'Validation failed.', details: errors });
-
-  const lead = { name, email, company: company || null, fleetSize, plan: plan || null, message: message || null };
-  let saved = null;
-  try {
-    saved = await repo.insertLead(lead);
-  } catch (error) {
-    console.error('[leads] could not persist lead:', error.message);
-  }
-  await sendLeadEmail(lead);
-  res.status(201).json({ received: true, id: saved?.id || null });
 });
 
 // Dispatcher review gate: no pending ride is dispatched until it has been

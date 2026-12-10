@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#0b0b0b">
   <title>Client Portal — VeloFox Dispatch</title>
   <link rel="canonical" href="https://velo-fox-dispatch-software.vercel.app/client.html">
@@ -46,35 +45,25 @@
     .trip { overflow:hidden; border:1px solid var(--line); border-radius:18px; background:var(--card); }
     .trip-head { display:flex; align-items:start; justify-content:space-between; gap:14px; padding:19px; border-bottom:1px solid var(--line); }
     .trip-date { margin-bottom:5px; color:var(--gold-bright); font-size:14px; font-weight:800; }
-    .trip-id { color:var(--muted); font-size:10px; letter-spacing:.12em; text-transform:uppercase; }
+    .trip-id { color:#706e69; font-size:10px; letter-spacing:.12em; text-transform:uppercase; }
     .status { padding:6px 9px; border:1px solid rgba(197,160,89,.3); border-radius:999px; color:var(--gold-bright); background:rgba(197,160,89,.09); font-size:9px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
     .route { display:grid; gap:17px; padding:20px; }
     .stop { display:grid; grid-template-columns:10px 1fr; gap:11px; align-items:start; }
     .dot { width:8px; height:8px; margin-top:5px; border-radius:50%; background:var(--gold); }
     .stop:last-child .dot { background:#777; }
-    .stop-label { margin-bottom:3px; color:var(--muted); font-size:9px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+    .stop-label { margin-bottom:3px; color:#706e69; font-size:9px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
     .stop-value { font-size:14px; font-weight:650; line-height:1.45; }
     .meta { display:grid; grid-template-columns:1fr 1fr; gap:1px; border-top:1px solid var(--line); background:var(--line); }
     .meta-item { min-height:76px; padding:14px 18px; background:var(--card); }
-    .meta-label { margin-bottom:5px; color:var(--muted); font-size:9px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
-    .meta-value { color:var(--text); font-size:13px; font-weight:650; }
-    .receipt { display:grid; gap:7px; padding:16px 19px; border-top:1px solid var(--line); }
-    .receipt-row { display:flex; justify-content:space-between; gap:14px; color:var(--muted); font-size:12px; }
-    .receipt-row strong, .receipt-total { color:var(--text); font-weight:700; }
-    .receipt-total { display:flex; justify-content:space-between; border-top:1px solid var(--line); padding-top:8px; margin-top:2px; font-size:14px; }
-    .trip-actions { display:flex; gap:10px; flex-wrap:wrap; padding:15px 19px; border-top:1px solid var(--line); }
-    .trip-action { display:inline-flex; align-items:center; padding:9px 13px; border:1px solid var(--line-strong, #343434); border-radius:8px; color:var(--text); background:var(--raised); font-size:11px; font-weight:700; letter-spacing:.04em; text-decoration:none; cursor:pointer; }
-    .trip-action:hover { border-color:var(--gold); color:var(--gold-bright); }
-    .trip-action--danger { margin-left:auto; border-color:rgba(218,98,98,.45); color:var(--danger, #e0a6a6); background:transparent; }
-    .trip-action--danger:hover { border-color:var(--red); color:var(--danger, #ffd0d0); }
-    .trip-action:disabled { opacity:.55; cursor:wait; }
+    .meta-label { margin-bottom:5px; color:#706e69; font-size:9px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .meta-value { color:#d8d3ca; font-size:13px; font-weight:650; }
     .review { padding:18px; border-top:1px solid var(--line); background:#111; }
     .review h3 { margin-bottom:5px; font:400 20px Georgia,serif; }
     .review-copy { margin-bottom:14px; color:var(--muted); font-size:12px; }
     .stars { display:flex; gap:6px; margin-bottom:12px; }
-    .star { width:40px; height:38px; border:1px solid var(--line-strong, #343434); border-radius:8px; color:var(--muted); background:var(--raised); font-size:19px; cursor:pointer; }
+    .star { width:40px; height:38px; border:1px solid #343434; border-radius:8px; color:#706e69; background:var(--raised); font-size:19px; cursor:pointer; }
     .star.is-active { border-color:var(--gold); color:var(--gold); background:rgba(197,160,89,.09); }
-    textarea,select { width:100%; border:1px solid var(--line-strong, #343434); border-radius:10px; outline:0; color:var(--text); background:var(--black, #0d0d0d); }
+    textarea,select { width:100%; border:1px solid #343434; border-radius:10px; outline:0; color:var(--text); background:#0d0d0d; }
     textarea { min-height:92px; padding:12px; resize:vertical; }
     select { min-height:48px; padding:0 12px; }
     textarea:focus,select:focus { border-color:var(--gold); }
@@ -84,19 +73,18 @@
     .message { min-height:18px; margin:0; color:var(--muted); font-size:11px; }
     .message.error { color:var(--red); }
     .message.success { color:var(--green); }
-    .existing-review { color:var(--text); font-size:13px; line-height:1.55; }
+    .existing-review { color:#cfc8ba; font-size:13px; line-height:1.55; }
     .existing-review strong { color:var(--gold); }
-    .empty { padding:48px 22px; border:1px dashed var(--line-strong, #343434); border-radius:18px; text-align:center; background:var(--card); }
+    .empty { padding:48px 22px; border:1px dashed #343434; border-radius:18px; text-align:center; background:rgba(20,20,20,.65); }
     .empty h3 { margin-bottom:8px; font:400 23px Georgia,serif; }
     .empty p { max-width:430px; margin:0 auto 20px; color:var(--muted); line-height:1.6; }
     .feedback-panel { display:grid; gap:22px; margin-top:36px; padding:24px; border:1px solid var(--line); border-top:2px solid var(--gold); border-radius:18px; background:var(--card); }
     .feedback-panel h2 { margin-bottom:7px; font:400 27px Georgia,serif; }
     .feedback-panel p { margin-bottom:0; color:var(--muted); font-size:13px; line-height:1.6; }
     .feedback-form { display:grid; gap:10px; }
-    .label { color:var(--muted); font-size:9px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .label { color:#bdb8ae; font-size:9px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
     @media(min-width:720px) { .shell{padding-right:32px;padding-left:32px}.trips{grid-template-columns:repeat(2,minmax(0,1fr))}.feedback-panel{grid-template-columns:minmax(0,.8fr) minmax(380px,1.2fr);align-items:start;padding:30px} }
   </style>
-  <link rel="stylesheet" href="/header.css">
 </head>
 <body>
   <main class="shell">
@@ -135,10 +123,7 @@
     const feedbackForm = document.getElementById('feedback-form');
     const feedbackStatus = document.getElementById('feedback-status');
     const dateFormatter = new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'});
-    const moneyFormatter = new Intl.NumberFormat(undefined,{style:'currency',currency:'USD'});
     const statusLabels = { pending:'Pending',confirmed:'Confirmed',assigned:'Assigned',en_route:'On Route',arrived:'On Location',passenger_aboard:'POB',dropped_off:'Dropped Off',completed:'Completed',cancelled:'Cancelled' };
-
-    function fare(cents){return moneyFormatter.format((Number(cents)||0)/100);}
 
     async function request(url,options={}) {
       const response=await fetch(url,{headers:{'Content-Type':'application/json'},...options});
@@ -171,61 +156,14 @@
       form.append(stars,textarea,submit,status);form.addEventListener('submit',(event)=>{event.preventDefault();void submitReview(trip,form,status);});wrap.append(form);return wrap;
     }
 
-    function receiptBlock(trip){
-      const pricing=trip.pricing||{};
-      const wrap=el('div','receipt');
-      const add=(label,value,strong)=>{
-        if(value==null)return;
-        const row=el('div',strong?'receipt-total':'receipt-row');
-        row.append(el('span','',label),strong?el('strong','',value):el('strong','',value));
-        wrap.append(row);
-      };
-      add('Base fare',fare(pricing.baseRateCents));
-      add('Gratuity',fare(pricing.gratuityCents));
-      if(pricing.depositCents)add('Deposit',fare(pricing.depositCents));
-      add('Total',fare(pricing.totalCents||pricing.fareCents),true);
-      return wrap;
-    }
-
-    async function cancelTrip(trip,button,status){
-      if(!window.confirm('Cancel this trip? Dispatch will be notified.'))return;
-      button.disabled=true;status.className='message';status.textContent='';
-      try{
-        await request(`/api/client/trips/${encodeURIComponent(trip.id)}/cancel`,{method:'POST'});
-        status.classList.add('success');status.textContent='Trip cancelled. Dispatch has been notified.';
-        window.setTimeout(loadTrips,600);
-      }catch(error){status.classList.add('error');status.textContent=error.message;button.disabled=false;}
-    }
-
-    function actionsBlock(trip){
-      const wrap=el('div','trip-actions');
-      if(trip.trackingToken){
-        const link=el('a','trip-action','Track this ride →');
-        link.href=`/track.html?t=${encodeURIComponent(trip.trackingToken)}`;
-        wrap.append(link);
-      }
-      if(['pending','confirmed'].includes(trip.status)){
-        const status=el('p','message');status.setAttribute('role','status');
-        const button=el('button','trip-action trip-action--danger','Cancel trip');
-        button.type='button';button.addEventListener('click',()=>{void cancelTrip(trip,button,status);});
-        wrap.append(button,status);
-      }
-      return wrap.children.length?wrap:null;
-    }
-
     function tripCard(trip){
-      const card=el('article','trip');const head=el('div','trip-head');const left=el('div');
-      left.append(el('div','trip-date',dateFormatter.format(new Date(trip.pickupDateTime))),el('div','trip-id',`${trip.confirmationCode||`Ride ${String(trip.id).slice(0,8)}`} · ${trip.tripType==='hourly'?'Hourly':trip.tripType==='round_trip'?'Round trip':trip.tripType==='multi_stop'?'Multi-stop':'Point to point'}`));
-      head.append(left,el('span','status',statusLabels[trip.status]||trip.status));
-      const route=el('div','route');route.append(stop('Pickup',trip.pickupLocation),stop('Drop-off',trip.dropoffLocation));const details=el('div','meta');details.append(meta('Driver',trip.driverName),meta('Vehicle',trip.assignedVehicle||trip.vehicleType),meta('Luggage',[trip.luggageCount?`${trip.luggageCount} large suitcases`:null,trip.luggageNotes].filter(Boolean).join(' · ')||'None requested'),meta('Amenities',[trip.beverageRequest,trip.specialRequests,trip.flightNumber?`Flight ${trip.flightNumber}`:null].filter(Boolean).join(' · ')||'None requested'));card.append(head,route,details);
-      const actions=actionsBlock(trip);if(actions)card.append(actions);
-      if(trip.status==='completed'){card.append(receiptBlock(trip),reviewBlock(trip));}
-      return card;
+      const card=el('article','trip');const head=el('div','trip-head');const left=el('div');left.append(el('div','trip-date',dateFormatter.format(new Date(trip.pickupDateTime))),el('div','trip-id',`Ride ${String(trip.id).slice(0,8)}`));head.append(left,el('span','status',statusLabels[trip.status]||trip.status));
+      const route=el('div','route');route.append(stop('Pickup',trip.pickupLocation),stop('Drop-off',trip.dropoffLocation));const details=el('div','meta');details.append(meta('Driver',trip.driverName),meta('Vehicle',trip.assignedVehicle||trip.vehicleType),meta('Luggage',trip.luggageNotes||'None requested'),meta('Amenities',[trip.beverageRequest,trip.specialRequests].filter(Boolean).join(' · ')||'None requested'));card.append(head,route,details);if(trip.status==='completed')card.append(reviewBlock(trip));return card;
     }
 
     async function loadTrips(){
       try{const data=await request('/api/client/trips');clientName.textContent=(data.user.name||'Client').split(/\s+/)[0];const trips=Array.isArray(data.trips)?data.trips:[];tripCount.textContent=`${trips.length} ${trips.length===1?'trip':'trips'}`;tripsEl.replaceChildren();
-        if(!trips.length){const empty=el('div','empty');empty.append(el('p','','No trip history, receipts, contacts, or route details available.'));tripsEl.append(empty);}else trips.forEach((trip)=>tripsEl.append(tripCard(trip)));tripsEl.setAttribute('aria-busy','false');}
+        if(!trips.length){const empty=el('div','empty');empty.append(el('h3','','No trips on this account yet.'),el('p','','Book while signed in and your reservations will appear here automatically.'));const link=el('a','button button--gold','Book your first ride');link.href='/booking.html';empty.append(link);tripsEl.append(empty);}else trips.forEach((trip)=>tripsEl.append(tripCard(trip)));tripsEl.setAttribute('aria-busy','false');}
       catch(error){if(error.message!=='Session expired.'){tripsEl.replaceChildren(el('div','empty',error.message));tripsEl.setAttribute('aria-busy','false');}}
     }
 

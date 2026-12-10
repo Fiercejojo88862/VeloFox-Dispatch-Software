@@ -3,45 +3,1388 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0b0b">
-  <title>VeloFox Dispatch — Reservation intake disabled</title>
+  <title data-i18n="doc.title.booking">Client Booking Portal — VeloFox Dispatch</title>
   <link rel="canonical" href="https://velo-fox-dispatch-software.vercel.app/booking.html">
-  <meta name="description" content="Reservation intake is disabled. No personal, trip, contact, location, flight, vehicle, or payment information is requested.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VeloFox Dispatch">
+  <meta property="og:title" content="Client Booking Portal — VeloFox Dispatch">
+  <meta property="og:description" content="Request a chauffeured ride with VeloFox Dispatch. Choose your vehicle class, pickup time, and passenger details.">
+  <meta property="og:url" content="https://velo-fox-dispatch-software.vercel.app/booking.html">
+  <meta property="og:image" content="https://velo-fox-dispatch-software.vercel.app/images/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="description" content="Request a chauffeured ride with VeloFox Dispatch. Choose your vehicle class, pickup time, and passenger details.">
+  <meta name="theme-color" content="#0b0b0b">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="https://images.pexels.com/photos/1467591/pexels-photo-1467591.jpeg?auto=compress&cs=tinysrgb&w=1800">
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cormorant-garamond-latin.woff2" crossorigin>
   <link rel="stylesheet" href="/theme.css">
-  <link rel="stylesheet" href="/a11y.css">
-  <link rel="stylesheet" href="/header.css">
   <script src="/js/theme.js"></script>
+  <script src="/js/text-filter.js"></script>
+  <script>document.documentElement.classList.add('has-premium');</script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0b0b;
+      --bg-soft: #0f0f0f;
+      --panel: #141414;
+      --panel-hover: #171717;
+      --line: #232323;
+      --line-strong: #35322b;
+      --text: #f4f1ea;
+      --muted: #9b968c;
+      --accent: #c5a059;
+      --accent-bright: #d9bd83;
+      --accent-ink: #0b0b0b;
+      --green: #93b39a;
+      --red: #cc8a7d;
+      --radius: 4px;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 520px at 84% 2%, rgba(197, 160, 89, 0.055), transparent 62%),
+        radial-gradient(1100px 620px at 50% -25%, rgba(255, 255, 255, 0.045), transparent 62%),
+        var(--bg);
+      color: var(--text);
+      font-family: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding: 20px clamp(16px, 4vw, 48px);
+      border-bottom: 1px solid var(--line);
+      background: rgba(11, 11, 11, 0.88);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 16px; text-decoration: none; }
+
+    .mark {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 2px;
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: 0.06em;
+    }
+
+    .brand-name {
+      font-weight: 500;
+      font-size: 16px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .topnav { display: flex; align-items: center; gap: 26px; flex-wrap: wrap; }
+
+    .topnav a {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      padding-bottom: 2px;
+      border-bottom: 1px solid transparent;
+      transition: color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .topnav a:hover,
+    .topnav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+    .topnav a:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
+
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: clamp(40px, 7vw, 76px) clamp(16px, 4vw, 48px) 72px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 18px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 32px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(30px, 4.6vw, 42px);
+      font-weight: 500;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .lead { margin: 0 0 32px; color: var(--muted); font-size: 16px; max-width: 58ch; }
+
+    /* ---------- layout ---------- */
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-top: 2px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel h2 {
+      margin: 0 0 18px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    /* ---------- banners ---------- */
+
+    .banner {
+      margin: 0 0 24px;
+      padding: 14px 16px;
+      border-radius: 2px;
+      border: 1px solid var(--line);
+      border-left: 2px solid var(--muted);
+      background: var(--bg-soft);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .banner[hidden] { display: none; }
+
+    .banner strong {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .banner ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 2px;
+    }
+
+    .banner.success {
+      border-left-color: var(--green);
+      background: rgba(147, 179, 154, 0.06);
+    }
+
+    .banner.success strong { color: var(--green); }
+
+    .banner.error {
+      border-left-color: var(--red);
+      background: rgba(204, 138, 125, 0.06);
+    }
+
+    .banner.error strong { color: var(--red); }
+
+    .banner .ref {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .banner .ref-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .banner .ref code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      border-radius: 2px;
+      padding: 1px 6px;
+    }
+
+    /* ---------- form ---------- */
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .field { display: grid; gap: 7px; min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg-soft);
+      border: 1px solid var(--line-strong);
+      border-radius: 2px;
+      padding: 12px 13px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    textarea { min-height: 92px; resize: vertical; }
+
+    input::placeholder,
+    textarea::placeholder { color: #6c675e; }
+
+    input:hover,
+    select:hover,
+    textarea:hover { border-color: #46423a; }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(197, 160, 89, 0.35);
+      background: var(--bg);
+    }
+
+    select {
+      appearance: none;
+      cursor: pointer;
+      padding-right: 38px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%239b968c' stroke-width='1.6'%3E%3Cpath d='M1 1.5 6 6.5l5-5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+    }
+
+    select:invalid { color: #6c675e; }
+    select option { color: var(--text); background: var(--panel); }
+
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.62);
+      cursor: pointer;
+    }
+
+    input[aria-invalid="true"],
+    select[aria-invalid="true"],
+    textarea[aria-invalid="true"] {
+      border-color: var(--red);
+      box-shadow: 0 0 0 1px rgba(204, 138, 125, 0.3);
+    }
+
+    .field-error {
+      margin: 0;
+      font-size: 12px;
+      color: var(--red);
+    }
+
+    .field-error[hidden] { display: none; }
+
+    .hint { margin: 0; font-size: 11px; letter-spacing: 0.04em; color: var(--muted); }
+
+    .form-foot {
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .form-foot p { margin: 0; font-size: 12.5px; color: var(--muted); max-width: 36ch; }
+
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 14px 24px;
+      border-radius: 2px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-bright);
+      border-color: var(--accent-bright);
+      color: var(--accent-ink);
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* ---------- supporting panels ---------- */
+
+    .aside { display: grid; gap: 20px; }
+
+    .aside-card {
+      padding: 24px;
+      border-top: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .aside-card h2 {
+      margin: 0;
+      padding-bottom: 13px;
+      border-bottom: 1px solid var(--line);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .process { margin: 0; padding: 0; list-style: none; }
+
+    .process li {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr);
+      gap: 10px;
+      padding: 16px 0;
+      border-bottom: 1px solid #1b1b1b;
+    }
+
+    .process li:last-child { padding-bottom: 0; border-bottom: 0; }
+
+    .step-no {
+      padding-top: 2px;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .process h3 {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: var(--text);
+    }
+
+    .process p {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .aside-note {
+      margin: 16px 0 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .fleet { margin: 0; }
+
+    .fleet div {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid #1b1b1b;
+      font-size: 12.5px;
+    }
+
+    .fleet div:last-child { padding-bottom: 0; border-bottom: 0; }
+
+    .fleet dt { margin: 0; color: var(--text); font-weight: 500; letter-spacing: 0.01em; }
+    .fleet dd { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    footer {
+      margin-top: 42px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .slogan { color: var(--accent); }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ---------- luxury hero ---------- */
+
+    .hero-lux {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      align-items: center;
+      min-height: clamp(430px, 58vh, 560px);
+      padding: clamp(56px, 8vw, 100px) clamp(16px, 4vw, 48px) clamp(48px, 6vw, 76px);
+      border-bottom: 1px solid var(--line);
+      background-color: #060606;
+      background-image: url("https://images.pexels.com/photos/1467591/pexels-photo-1467591.jpeg?auto=compress&cs=tinysrgb&w=1800");
+      background-size: cover;
+      background-position: center 58%;
+      background-repeat: no-repeat;
+    }
+
+    .hero-lux::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(96deg, rgba(6, 6, 6, 0.95) 0%, rgba(6, 6, 6, 0.86) 34%, rgba(6, 6, 6, 0.5) 62%, rgba(6, 6, 6, 0.72) 100%),
+        linear-gradient(180deg, rgba(6, 6, 6, 0.72) 0%, rgba(6, 6, 6, 0.08) 40%, rgba(6, 6, 6, 0.86) 100%);
+    }
+
+    .hero-lux__inner { width: 100%; max-width: 1040px; margin: 0 auto; }
+
+    .hero-lux h1 {
+      margin: 0 0 16px;
+      max-width: 24ch;
+      font-size: clamp(36px, 5.4vw, 58px);
+      font-weight: 500;
+      line-height: 1.04;
+      letter-spacing: -0.028em;
+      text-wrap: balance;
+    }
+
+    .hero-lux .lead { margin: 0; max-width: 54ch; font-size: 16.5px; color: #d3cdc1; }
+
+    .hero-lux__actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+
+    .hero-lux + main { padding-top: clamp(32px, 4vw, 56px); }
+
+    /* ---------- fleet showcase ---------- */
+
+    .fleet-showcase { margin-top: 52px; scroll-margin-top: 24px; }
+
+    .fleet-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+
+    .fleet-head .link { margin-top: 6px; white-space: nowrap; }
+
+    .fleet-head h2 {
+      margin: 0 0 10px;
+      font-size: clamp(22px, 2.8vw, 30px);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .fleet-head p { margin: 0; max-width: 62ch; font-size: 14px; color: var(--muted); }
+
+    .fleet-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .fleet-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .fleet-card:hover {
+      border-color: rgba(197, 160, 89, 0.5);
+      transform: translateY(-3px);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
+    }
+
+    .fleet-card.is-selected {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(197, 160, 89, 0.35);
+    }
+
+    .fleet-card__media {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: #101010;
+    }
+
+    .fleet-card__media img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      filter: saturate(0.88) contrast(1.04) brightness(0.94);
+      transition: transform 0.6s ease, filter 0.4s ease;
+    }
+
+    .fleet-card:hover .fleet-card__media img {
+      transform: scale(1.05);
+      filter: saturate(1) contrast(1.04) brightness(1);
+    }
+
+    .fleet-card__media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10, 10, 10, 0) 46%, rgba(10, 10, 10, 0.62) 100%);
+      pointer-events: none;
+    }
+
+    .fleet-card__body {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+      padding: 18px 18px 20px;
+    }
+
+    .fleet-card__cap {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .fleet-card h3 { margin: 0; font-size: 15px; font-weight: 500; letter-spacing: 0.015em; }
+
+    .fleet-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+
+    .fleet-select {
+      margin-top: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border: 1px solid var(--line-strong);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .fleet-select:hover,
+    .fleet-select:focus-visible {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      outline: none;
+    }
+
+    .fleet-select:focus-visible { box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.35); }
+
+    @media (max-width: 1080px) {
+      .fleet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      .aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .topnav { gap: 18px; }
+      .hero-lux { min-height: 0; }
+      .fleet-grid { grid-template-columns: minmax(0, 1fr); }
+      .fleet-head .link { margin-top: 0; }
+      .form-grid { grid-template-columns: minmax(0, 1fr); }
+      .panel { padding: 22px; }
+      .aside { grid-template-columns: minmax(0, 1fr); }
+      .form-foot .btn { width: 100%; justify-content: center; }
+    }
+  </style>
+  <link rel="stylesheet" href="/premium.css">
+  <link rel="stylesheet" href="/a11y.css">
 </head>
-<body>
+<body class="page-booking">
   <header class="topbar">
     <a class="brand" href="/">
       <div class="mark" aria-hidden="true"><img class="topbar-logo" src="/images/VeloFox.png" alt="VeloFox"></div>
       <div>
         <div class="brand-name">VeloFox Dispatch</div>
-        <div class="brand-sub">Dispatch software for chauffeur fleets</div>
+        <div class="brand-sub" data-i18n="brand.sub">Luxury chauffeur service</div>
       </div>
     </a>
-    <div class="topbar-actions">
-      <nav class="topbar-nav" aria-label="Primary">
-        <a class="nav-link" href="/#software">The platform</a>
-        <a class="nav-link" href="/pricing.html">Pricing</a>
-        <a class="nav-link" href="/project.html">Project details</a>
-        <a class="nav-link" href="/about.html">About us</a>
-      </nav>
-    </div>
+    <nav class="topnav" aria-label="Site" data-i18n-aria-label="nav.site">
+      <a href="/fleet.html" data-i18n="nav.fleet">The fleet</a>
+      <a href="/about.html" data-i18n="nav.about">About us</a>
+      <a href="/booking.html" aria-current="page" data-i18n="nav.reserve">Reserve</a>
+      <a href="/pricing.html" data-i18n="nav.pricing">Pricing</a>
+      <a href="/login.html" data-i18n="nav.signin">Sign in</a>
+    </nav>
   </header>
 
+  <section class="hero-lux" aria-labelledby="portal-heading">
+    <span class="hero-lux__status">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span data-i18n="booking.status">Booking open · 24/7 dispatch</span>
+    </span>
+    <div class="hero-lux__inner">
+      <span class="eyebrow" data-i18n="booking.eyebrow">Client portal</span>
+      <h1 id="portal-heading" data-i18n-html="booking.title">Reserve your <em>chauffeur</em></h1>
+      <p class="lead" data-i18n="booking.lead">
+        Tell us where you need to be and when. A dispatcher reviews every request and confirms
+        your vehicle and chauffeur before pickup.
+      </p>
+      <div class="hero-lux__actions">
+        <a class="btn btn-primary" href="#booking-form" data-magnetic>
+          <span data-i18n="booking.cta1">Begin a reservation</span> <span class="arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="btn" href="/fleet.html" data-magnetic data-i18n="booking.cta2">Compare the fleet</a>
+      </div>
+    </div>
+  </section>
+
   <main>
-    <section id="booking-form" aria-labelledby="booking-heading" style="max-width:760px;margin:clamp(28px,4vw,56px) auto;padding:clamp(16px,3.4vw,44px);">
-      <h1 id="booking-heading">Reservation intake disabled</h1>
-      <p>No personal, trip, contact, location, flight, vehicle, or payment information is requested. No reservation records are created, and no new sample data has been added. Submitting reservations is not available in this project.</p>
-      <button type="button" disabled>Reservations unavailable</button>
+    <div class="layout reveal">
+      <section class="panel" aria-labelledby="form-heading">
+        <h2 id="form-heading" data-i18n="booking.form.heading">Reservation details</h2>
+
+        <div id="banner" class="banner" role="status" aria-live="polite" hidden></div>
+
+        <form id="booking-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="clientName" data-i18n="booking.name">Passenger name</label>
+              <input id="clientName" name="clientName" type="text" maxlength="120"
+                autocomplete="name" placeholder="Full name" data-i18n-placeholder="booking.ph.name" aria-describedby="clientName-error" data-filter="name" data-filter-block="false" required>
+              <p class="field-error" id="clientName-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="clientEmail" data-i18n="booking.email">Contact email</label>
+              <input id="clientEmail" name="clientEmail" type="email" maxlength="254"
+                autocomplete="email" placeholder="name@example.com" aria-describedby="clientEmail-error" required>
+              <p class="field-error" id="clientEmail-error" hidden></p>
+            </div>
+
+            <div class="field full">
+              <label for="pickupLocation" data-i18n="booking.pickup">Pickup location</label>
+              <input
+                id="pickupLocation"
+                data-filter="location"
+                data-filter-block="false"
+                name="pickupLocation"
+                type="text"
+                maxlength="200"
+                autocomplete="off"
+                placeholder="e.g. The Peninsula, Midtown" data-i18n-placeholder="booking.ph.pickup"
+                aria-describedby="pickupLocation-error"
+                required>
+              <p class="field-error" id="pickupLocation-error" hidden></p>
+            </div>
+
+            <div class="field full">
+              <label for="dropoffLocation" data-i18n="booking.dropoff">Drop-off location</label>
+              <input
+                id="dropoffLocation"
+                data-filter="location"
+                data-filter-block="false"
+                name="dropoffLocation"
+                type="text"
+                maxlength="200"
+                autocomplete="off"
+                placeholder="e.g. Teterboro Airport (TEB)" data-i18n-placeholder="booking.ph.dropoff"
+                aria-describedby="dropoffLocation-error"
+                required>
+              <p class="field-error" id="dropoffLocation-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="pickupDateTime" data-i18n="booking.datetime">Date &amp; time</label>
+              <input
+                id="pickupDateTime"
+                name="pickupDateTime"
+                type="datetime-local"
+                aria-describedby="pickupDateTime-error pickupDateTime-hint"
+                required>
+              <p class="hint" id="pickupDateTime-hint" data-i18n="booking.hint.datetime">Local time, at least a few minutes from now.</p>
+              <p class="field-error" id="pickupDateTime-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="vehicleType" data-i18n="booking.vehicle">Vehicle type</label>
+              <select
+                id="vehicleType"
+                name="vehicleType"
+                aria-describedby="vehicleType-error"
+                required>
+                <option value="" selected disabled data-i18n="booking.option.vehicle">Select a vehicle class</option>
+                <option value="sedan" data-i18n="booking.option.sedan">Sedan</option>
+                <option value="suv" data-i18n="booking.option.suv">SUV</option>
+                <option value="sprinter" data-i18n="booking.option.sprinter">Sprinter</option>
+                <option value="limousine" data-i18n="booking.option.limousine">Limousine</option>
+              </select>
+              <p class="field-error" id="vehicleType-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="passengerCount" data-i18n="booking.passengers">Passengers</label>
+              <input
+                id="passengerCount"
+                name="passengerCount"
+                type="number"
+                min="1"
+                max="16"
+                step="1"
+                inputmode="numeric"
+                placeholder="1 – 16"
+                aria-describedby="passengerCount-error"
+                required>
+              <p class="field-error" id="passengerCount-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="clientPhone" data-i18n="booking.phone">Contact phone</label>
+              <input id="clientPhone" name="clientPhone" type="tel" maxlength="30"
+                autocomplete="tel" placeholder="e.g. (201) 555-0142" data-i18n-placeholder="booking.ph.phone">
+            </div>
+
+            <div class="field">
+              <label for="preferredDriverId" data-i18n="booking.chauffeur">Preferred chauffeur</label>
+              <input id="preferredDriverId" name="preferredDriverId" type="text" maxlength="50" placeholder="e.g., VF-1001" autocomplete="off" aria-label="Preferred chauffeur">
+              <p class="hint" data-i18n="booking.hint.chauffeur">Dispatch will try to honor the request when available.</p>
+            </div>
+
+            <div class="field full">
+              <label for="luggageNotes" data-i18n="booking.luggage">Luggage details</label>
+              <textarea id="luggageNotes" name="luggageNotes" maxlength="500" data-filter="text" data-filter-block="false"
+                placeholder="Number of bags, oversized or heavy luggage, mobility equipment…" data-i18n-placeholder="booking.ph.luggage"></textarea>
+            </div>
+
+            <div class="field full">
+              <label for="beverageRequest" data-i18n="booking.beverage">Beverage request</label>
+              <input id="beverageRequest" name="beverageRequest" type="text" maxlength="200" data-filter="text" data-filter-block="false"
+                placeholder="Still water, sparkling water, coffee, or another preference" data-i18n-placeholder="booking.ph.beverage">
+            </div>
+
+            <div class="field full">
+              <label for="specialRequests" data-i18n="booking.special">Special requests</label>
+              <textarea id="specialRequests" name="specialRequests" maxlength="1000" data-filter="text" data-filter-block="false"
+                placeholder="Accessibility needs, child seating, meet-and-greet instructions, or other details" data-i18n-placeholder="booking.ph.special"></textarea>
+            </div>
+          </div>
+
+          <div class="form-foot">
+            <p data-i18n="booking.foot.note">Submitting a request does not confirm the ride. Dispatch will follow up to confirm.</p>
+            <button id="submit-btn" class="btn btn-primary" type="submit" data-i18n="booking.submit">Request reservation</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="aside" aria-label="Booking information">
+        <section class="panel aside-card" aria-labelledby="process-heading">
+          <h2 id="process-heading" data-i18n="booking.process.heading">Reservation process</h2>
+          <ol class="process">
+            <li>
+              <span class="step-no" aria-hidden="true">01</span>
+              <div>
+                <h3 data-i18n="booking.step1">Request logged</h3>
+                <p data-i18n="booking.step1Desc">Your itinerary is time-stamped and queued for dispatch review.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-no" aria-hidden="true">02</span>
+              <div>
+                <h3 data-i18n="booking.step2">Dispatch review</h3>
+                <p data-i18n="booking.step2Desc">A dispatcher verifies routing, timing, and vehicle availability.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-no" aria-hidden="true">03</span>
+              <div>
+                <h3 data-i18n="booking.step3">Chauffeur assigned</h3>
+                <p data-i18n="booking.step3Desc">Vehicle and chauffeur details are attached to your reservation.</p>
+              </div>
+            </li>
+          </ol>
+          <p class="aside-note" data-i18n="booking.aside.note">Reservations remain pending until a dispatcher confirms them.</p>
+        </section>
+
+        <section class="panel aside-card" aria-labelledby="fleet-heading">
+          <h2 id="fleet-heading" data-i18n="booking.classes.heading">Vehicle classes</h2>
+          <dl class="fleet">
+            <div><dt data-i18n="booking.option.sedan">Sedan</dt><dd data-i18n="booking.classes.3">Up to 3</dd></div>
+            <div><dt data-i18n="booking.option.suv">SUV</dt><dd data-i18n="booking.classes.6">Up to 6</dd></div>
+            <div><dt data-i18n="booking.option.sprinter">Sprinter</dt><dd data-i18n="booking.classes.15">Up to 15</dd></div>
+            <div><dt data-i18n="booking.option.limousine">Limousine</dt><dd data-i18n="booking.classes.16">Up to 16</dd></div>
+          </dl>
+        </section>
+      </aside>
+    </div>
+
+    <section class="fleet-showcase" id="our-fleet" aria-labelledby="our-fleet-heading">
+      <div class="fleet-head reveal">
+        <div>
+          <span class="eyebrow" data-i18n="booking.fleet.eyebrow">Our fleet</span>
+          <h2 id="our-fleet-heading" data-i18n="booking.fleet.title">Choose your vehicle</h2>
+          <p data-i18n="booking.fleet.lead">
+            Selecting a class fills in the reservation form above. You can still change it before
+            submitting.
+          </p>
+        </div>
+        <a class="link" href="#booking-form"><span data-i18n="booking.fleet.back">Back to the form</span> <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="fleet-grid">
+        <article class="fleet-card reveal" data-vehicle="sedan" data-spotlight data-tilt style="--i: 0">
+          <div class="fleet-card__media">
+            <img
+              src="/assets/fleet/luxury-sedan.webp"
+              alt="Black Mercedes-Benz S-Class luxury sedan at a premium garage entrance"
+              width="1200" height="800" loading="lazy" decoding="async" data-tilt-target>
+          </div>
+          <div class="fleet-card__body">
+            <span class="fleet-card__cap" data-i18n="fleet.cap3">Up to 3 passengers</span>
+            <h3 data-i18n="fleet.sedan">Luxury Sedan</h3>
+            <p data-i18n="booking.fleet.sedanDesc">An S-Class for airport runs and client meetings, with room for three.</p>
+            <button class="fleet-select" type="button" data-select-vehicle="sedan">
+              Reserve <span class="arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="fleet-card reveal" data-vehicle="suv" data-spotlight data-tilt style="--i: 1">
+          <div class="fleet-card__media">
+            <img
+              src="/assets/fleet/cadillac-escalade.webp"
+              alt="Black Cadillac Escalade luxury SUV at a premium garage entrance"
+              width="1200" height="800" loading="lazy" decoding="async" data-tilt-target>
+          </div>
+          <div class="fleet-card__body">
+            <span class="fleet-card__cap" data-i18n="fleet.cap6">Up to 6 passengers</span>
+            <h3 data-i18n="fleet.suv">Cadillac Escalade</h3>
+            <p data-i18n="booking.fleet.suvDesc">An Escalade with the cargo space for families, skis, and extra bags.</p>
+            <button class="fleet-select" type="button" data-select-vehicle="suv">
+              Reserve <span class="arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="fleet-card reveal" data-vehicle="sprinter" data-spotlight data-tilt style="--i: 2">
+          <div class="fleet-card__media">
+            <img
+              src="/assets/fleet/mercedes-sprinter.webp"
+              alt="Black full-size Mercedes-Benz Sprinter high-roof passenger van"
+              width="1200" height="800" loading="lazy" decoding="async" data-tilt-target>
+          </div>
+          <div class="fleet-card__body">
+            <span class="fleet-card__cap" data-i18n="fleet.cap15">Up to 15 passengers</span>
+            <h3 data-i18n="fleet.sprinter">Mercedes Sprinter</h3>
+            <p data-i18n="booking.fleet.sprinterDesc">A Sprinter with captain’s chairs for group arrivals and shuttles.</p>
+            <button class="fleet-select" type="button" data-select-vehicle="sprinter">
+              Reserve <span class="arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="fleet-card reveal" data-vehicle="limousine" data-spotlight data-tilt style="--i: 3">
+          <div class="fleet-card__media">
+            <img
+              src="/assets/fleet/cadillac-escalade-stretch.webp"
+              alt="Black Cadillac Escalade stretch limousine at a premium garage entrance"
+              width="1200" height="800" loading="lazy" decoding="async" data-tilt-target>
+          </div>
+          <div class="fleet-card__body">
+            <span class="fleet-card__cap" data-i18n="fleet.cap16">Up to 16 passengers</span>
+            <h3 data-i18n="fleet.limo">Stretch Limousine</h3>
+            <p data-i18n="booking.fleet.limoDesc">A stretch limousine for weddings and nights that call for an entrance.</p>
+            <button class="fleet-select" type="button" data-select-vehicle="limousine">
+              Reserve <span class="arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </article>
+      </div>
     </section>
+
+    <footer>
+      <span><a class="slogan" href="/" style="text-decoration: none;" data-i18n="booking.footer.slogan">Where timing is everything</a></span>
+      <span data-i18n="booking.footer.name">VeloFox Dispatch Software</span>
+    </footer>
   </main>
 
-  <footer style="max-width:820px;margin:0 auto;padding:22px clamp(16px,3.4vw,44px) 40px;">
-    <a href="/">Home</a> · <a href="/project.html">Project details</a> · <a href="/legal.html#privacy">Privacy</a>
-  </footer>
+  <script>
+    'use strict';
+
+    const API_BOOKINGS = '/api/bookings';
+    const VEHICLE_TYPES = ['sedan', 'suv', 'sprinter', 'limousine'];
+    const MAX_PASSENGERS = 16;
+    const VEHICLE_CAPACITIES = Object.freeze({ sedan: 3, suv: 6, sprinter: 15, limousine: 16 });
+
+    function t(key, values) {
+      const strings = window.VeloFoxStrings || { en: {} };
+      const lang = document.documentElement.lang || 'en';
+      let text = strings[lang]?.[key] ?? strings.en?.[key] ?? key;
+      if (values) {
+        Object.entries(values).forEach(([name, value]) => {
+          text = text.split(`{${name}}`).join(value);
+        });
+      }
+      return text;
+    }
+
+    const form = document.getElementById('booking-form');
+    const banner = document.getElementById('banner');
+    const submitBtn = document.getElementById('submit-btn');
+
+    const clientName = document.getElementById('clientName');
+    const clientEmail = document.getElementById('clientEmail');
+    const pickupLocation = document.getElementById('pickupLocation');
+    const dropoffLocation = document.getElementById('dropoffLocation');
+    const pickupDateTime = document.getElementById('pickupDateTime');
+    const vehicleType = document.getElementById('vehicleType');
+    const passengerCount = document.getElementById('passengerCount');
+    const clientPhone = document.getElementById('clientPhone');
+    const preferredDriverId = document.getElementById('preferredDriverId');
+    const luggageNotes = document.getElementById('luggageNotes');
+    const beverageRequest = document.getElementById('beverageRequest');
+    const specialRequests = document.getElementById('specialRequests');
+
+    const controls = [clientName, clientEmail, pickupLocation, dropoffLocation, pickupDateTime, vehicleType, passengerCount];
+
+    /* ------------------------------ datetime minimum ----------------------------- */
+
+    function toDateTimeLocalValue(date) {
+      const pad = (value) => String(value).padStart(2, '0');
+      return [
+        date.getFullYear(),
+        pad(date.getMonth() + 1),
+        pad(date.getDate()),
+      ].join('-') + `T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function applyMinimumDateTime() {
+      // Five minutes of lead time so the request is still valid when it reaches the server.
+      pickupDateTime.min = toDateTimeLocalValue(new Date(Date.now() + 5 * 60 * 1000));
+    }
+
+    /* --------------------------------- banners ---------------------------------- */
+
+    function showBanner(kind, title, messages = [], footnote = '') {
+      banner.hidden = false;
+      banner.className = `banner ${kind}`;
+      banner.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+      banner.replaceChildren();
+
+      const heading = document.createElement('strong');
+      heading.textContent = title;
+      banner.append(heading);
+
+      if (messages.length > 0) {
+        const list = document.createElement('ul');
+        messages.forEach((message) => {
+          const item = document.createElement('li');
+          item.textContent = message;
+          list.append(item);
+        });
+        banner.append(list);
+      }
+
+      if (footnote) {
+        const note = document.createElement('span');
+        note.className = 'ref';
+        note.append(footnote);
+        banner.append(note);
+      }
+
+      banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function hideBanner() {
+      banner.hidden = true;
+      banner.replaceChildren();
+    }
+
+    /* ------------------------------ field errors -------------------------------- */
+
+    function setFieldError(input, message) {
+      input.setAttribute('aria-invalid', 'true');
+      const errorEl = document.getElementById(`${input.id}-error`);
+      if (errorEl) {
+        errorEl.textContent = message;
+        errorEl.hidden = false;
+      }
+    }
+
+    function clearFieldError(input) {
+      input.removeAttribute('aria-invalid');
+      const errorEl = document.getElementById(`${input.id}-error`);
+      if (errorEl) {
+        errorEl.textContent = '';
+        errorEl.hidden = true;
+      }
+    }
+
+    function clearAllFieldErrors() {
+      controls.forEach(clearFieldError);
+    }
+
+    /* -------------------------------- validation -------------------------------- */
+
+    function collectValues() {
+      return {
+        clientName: clientName.value.trim(),
+        clientEmail: clientEmail.value.trim(),
+        pickupLocation: pickupLocation.value.trim(),
+        dropoffLocation: dropoffLocation.value.trim(),
+        pickupDateTime: pickupDateTime.value,
+        vehicleType: vehicleType.value.trim().toLowerCase(),
+        passengerCount: passengerCount.value.trim(),
+        clientPhone: clientPhone.value.trim(),
+        preferredDriverId: preferredDriverId.value || null,
+        luggageNotes: luggageNotes.value.trim(),
+        beverageRequest: beverageRequest.value.trim(),
+        specialRequests: specialRequests.value.trim(),
+      };
+    }
+
+    function validate(values) {
+      const errors = [];
+
+      if (!values.clientName) {
+        errors.push({ input: clientName, message: t('booking.err.name') });
+      } else if (window.VeloFoxFilter && !window.VeloFoxFilter.check('name', values.clientName)) {
+        errors.push({ input: clientName, message: window.VeloFoxFilter.message('name') });
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.clientEmail)) {
+        errors.push({ input: clientEmail, message: t('booking.err.email') });
+      }
+
+      if (!values.pickupLocation) {
+        errors.push({ input: pickupLocation, message: t('booking.err.pickup') });
+      } else if (window.VeloFoxFilter && !window.VeloFoxFilter.check('location', values.pickupLocation)) {
+        errors.push({ input: pickupLocation, message: window.VeloFoxFilter.message('location') });
+      }
+
+      if (!values.dropoffLocation) {
+        errors.push({ input: dropoffLocation, message: t('booking.err.dropoff') });
+      } else if (window.VeloFoxFilter && !window.VeloFoxFilter.check('location', values.dropoffLocation)) {
+        errors.push({ input: dropoffLocation, message: window.VeloFoxFilter.message('location') });
+      }
+
+      if (!values.pickupDateTime) {
+        errors.push({ input: pickupDateTime, message: t('booking.err.datetime') });
+      } else {
+        const timestamp = Date.parse(values.pickupDateTime);
+        if (Number.isNaN(timestamp)) {
+          errors.push({ input: pickupDateTime, message: t('booking.err.datetimeInvalid') });
+        } else if (timestamp <= Date.now()) {
+          errors.push({ input: pickupDateTime, message: t('booking.err.datetimeFuture') });
+        }
+      }
+
+      if (!values.vehicleType) {
+        errors.push({ input: vehicleType, message: t('booking.err.vehicle') });
+      } else if (!VEHICLE_TYPES.includes(values.vehicleType)) {
+        errors.push({ input: vehicleType, message: t('booking.err.vehicleInvalid') });
+      }
+
+      if (!values.passengerCount) {
+        errors.push({ input: passengerCount, message: t('booking.err.passengers') });
+      } else {
+        const count = Number(values.passengerCount);
+        if (!Number.isInteger(count) || count < 1 || count > MAX_PASSENGERS) {
+          errors.push({
+            input: passengerCount,
+            message: t('booking.err.passengersRange', { max: MAX_PASSENGERS }),
+          });
+        } else if (values.vehicleType && count > VEHICLE_CAPACITIES[values.vehicleType]) {
+          errors.push({
+            input: passengerCount,
+            message: t('booking.err.passengersCapacity', {
+              vehicle: t(`booking.option.${values.vehicleType}`),
+              count: VEHICLE_CAPACITIES[values.vehicleType],
+            }),
+          });
+        }
+      }
+
+      if (window.VeloFoxFilter) {
+        [luggageNotes, beverageRequest, specialRequests].forEach((input) => {
+          if (input.value.trim() && !window.VeloFoxFilter.check('text', input.value)) {
+            errors.push({ input, message: window.VeloFoxFilter.message('text') });
+          }
+        });
+      }
+
+      return errors;
+    }
+
+    /* -------------------------------- submission -------------------------------- */
+
+    async function readJson(response) {
+      const text = await response.text();
+      if (!text) return null;
+      try {
+        return JSON.parse(text);
+      } catch {
+        return null;
+      }
+    }
+
+    function setSubmitting(isSubmitting) {
+      submitBtn.disabled = isSubmitting;
+      submitBtn.textContent = isSubmitting ? 'Sending request…' : 'Request reservation';
+    }
+
+    async function submitBooking(event) {
+      event.preventDefault();
+
+      clearAllFieldErrors();
+      hideBanner();
+
+      const values = collectValues();
+      const errors = validate(values);
+
+      if (errors.length > 0) {
+        errors.forEach((error) => setFieldError(error.input, error.message));
+        showBanner(
+          'error',
+          t('booking.banner.reviewTitle'),
+          errors.map((error) => error.message),
+        );
+        errors[0].input.focus();
+        return;
+      }
+
+      setSubmitting(true);
+
+      try {
+        const response = await fetch(API_BOOKINGS, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            clientName: values.clientName,
+            clientEmail: values.clientEmail,
+            pickupLocation: values.pickupLocation,
+            dropoffLocation: values.dropoffLocation,
+            pickupDateTime: new Date(values.pickupDateTime).toISOString(),
+            vehicleType: values.vehicleType,
+            passengerCount: Number(values.passengerCount),
+            clientPhone: values.clientPhone || null,
+            preferredDriverId: values.preferredDriverId,
+            luggageNotes: values.luggageNotes || null,
+            beverageRequest: values.beverageRequest || null,
+            specialRequests: values.specialRequests || null,
+          }),
+        });
+
+        const data = await readJson(response);
+
+        if (!response.ok) {
+          const problems = data && Array.isArray(data.details) ? data.details : [];
+          const summary = (data && data.error) || t('booking.banner.httpError', { status: response.status });
+          showBanner('error', t('booking.banner.errorTitle'), problems.length > 0 ? problems : [summary]);
+          return;
+        }
+
+        const reference = String(data && data.id ? data.id : '').slice(0, 8);
+
+        form.reset();
+        applyMinimumDateTime();
+
+        const note = document.createElement('span');
+        note.className = 'ref';
+
+        if (reference) {
+          const label = document.createElement('span');
+          label.className = 'ref-label';
+          label.textContent = t('booking.banner.reference');
+
+          const code = document.createElement('code');
+          code.textContent = `#${reference}`;
+
+          note.append(label, ' ', code, ` — ${t('booking.banner.confirmShort')}`);
+        } else {
+          note.textContent = t('booking.banner.pending');
+        }
+
+        showBanner(
+          'success',
+          t('booking.banner.successTitle'),
+          [`${data.pickupLocation || values.pickupLocation} → ${data.dropoffLocation || values.dropoffLocation}`,
+            t('booking.banner.pending')],
+          note,
+        );
+      } catch {
+        showBanner('error', t('booking.banner.connectionTitle'), [
+          t('booking.banner.connection'),
+        ]);
+      } finally {
+        setSubmitting(false);
+      }
+    }
+
+    /* ----------------------------------- init ----------------------------------- */
+
+    applyMinimumDateTime();
+    controls.forEach((input) => {
+      input.addEventListener('input', () => clearFieldError(input));
+      input.addEventListener('change', () => clearFieldError(input));
+    });
+    form.addEventListener('submit', submitBooking);
+  </script>
+
+  <script>
+    /*
+     * Fleet quick-select. Kept in its own block so the booking logic above stays untouched:
+     * it only sets #vehicleType to a valid option, clears its inline error, and scrolls to the form.
+     */
+    (function () {
+      'use strict';
+
+      const VEHICLE_TYPES = ['sedan', 'suv', 'sprinter', 'limousine'];
+      const select = document.getElementById('vehicleType');
+      const form = document.getElementById('booking-form');
+
+      if (!select || !form) return;
+
+      const cards = document.querySelectorAll('.fleet-card');
+
+      function highlight(value) {
+        cards.forEach((card) => {
+          card.classList.toggle('is-selected', card.dataset.vehicle === value);
+        });
+      }
+
+      function selectVehicle(value) {
+        if (!VEHICLE_TYPES.includes(value)) return;
+
+        select.value = value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        highlight(value);
+
+        document.getElementById('form-heading').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.setTimeout(() => select.focus({ preventScroll: true }), 320);
+      }
+
+      document.querySelectorAll('[data-select-vehicle]').forEach((button) => {
+        button.addEventListener('click', () => selectVehicle(button.dataset.selectVehicle));
+      });
+
+      // "Select" on the landing page arrives as ?vehicle=<class>
+      const requested = new URLSearchParams(window.location.search).get('vehicle');
+      if (requested && VEHICLE_TYPES.includes(requested)) {
+        select.value = requested;
+        highlight(requested);
+      }
+
+      // Nick's success handler calls form.reset(); drop the card highlight with it.
+      form.addEventListener('reset', () => window.setTimeout(() => highlight(null), 0));
+    })();
+  </script>
+  <script src="/js/premium.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/a11y.js"></script>
 </body>
 </html>

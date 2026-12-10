@@ -46,25 +46,13 @@ html[data-theme="light"] {
   --text: #211d17;
   --ink: #211d17;
   --muted: #6f675d;
-  --quiet: #6f675d;
+  --quiet: #81776a;
   --accent: #8b651f;
   --accent-bright: #704d12;
   --gold: #8b651f;
   --gold-bright: #704d12;
   --accent-ink: #fffdf8;
   --gold-wash: rgba(139, 101, 31, 0.12);
-  --danger: #9a3b35;
-  --success: #2f6b47;
-  --ok: #2f6b47;
-  --pending: #8b651f;
-  --confirmed: #2f5f86;
-  --assigned: #5e4a86;
-  --en-route: #8a5a12;
-  --arrived: #2c6f69;
-  --aboard: #2f5f86;
-  --dropped-off: #2f6b47;
-  --completed: #2f6b47;
-  --cancelled: #9a3b35;
   --shadow: 0 22px 60px rgba(60, 45, 24, 0.14);
 }
 
@@ -163,40 +151,13 @@ html[data-theme="light"] .role-card p { color: #98958e; }
 html[data-theme="light"] .role-action { color: #dfc17d; }
 
 /* Access-page submit buttons: light ink over the darker light-mode gold. */
-html[data-theme="light"] .submit,
-html[data-theme="light"] .primary-button,
-html[data-theme="light"] .continue-button,
-html[data-theme="light"] .button--gold,
-html[data-theme="light"] .status-button.is-next {
+html[data-theme="light"] .submit {
   color: #fffdf8;
   border-color: var(--gold);
   background: var(--gold);
 }
 
-html[data-theme="light"] .submit:hover,
-html[data-theme="light"] .primary-button:hover,
-html[data-theme="light"] .continue-button:hover,
-html[data-theme="light"] .button--gold:hover {
-  background: var(--gold-bright);
-}
-
-/* The login "Show" toggle is a button, so theme.css's input rule does not
-   reach it; without this it kept a near-black fill under dark light-mode ink. */
-html[data-theme="light"] .input-toggle {
-  color: var(--text);
-  background: #fffdf8;
-  border-color: var(--line-strong);
-}
-
-/* Status banners keep their tinted dark-mode ink otherwise. */
-html[data-theme="light"] .banner.is-error {
-  color: var(--danger);
-}
-
-html[data-theme="light"] .banner.is-success,
-html[data-theme="light"] .banner.is-ok {
-  color: var(--success);
-}
+html[data-theme="light"] .submit:hover { background: var(--gold-bright); }
 
 /* The access pages sit on a gradient, so the sticky header should not paint
    a separate band across the top of it. */

@@ -61,8 +61,6 @@ vercel env add DATABASE_URL_UNPOOLED --environment production
 vercel env add DISPATCHER_INVITE_CODE --environment production
 vercel env add APP_BASE_URL --environment production   # https://<your-project>.vercel.app
 vercel env add SESSION_TTL_HOURS --environment production   # optional, defaults to 12
-# Optional email: RESEND_API_KEY + MAIL_FROM, or GMAIL_USER +
-# GMAIL_APP_PASSWORD + LEADS_EMAIL for Gmail SMTP lead notifications.
 vercel --prod
 ```
 

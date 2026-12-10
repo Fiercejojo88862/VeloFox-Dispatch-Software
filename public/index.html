@@ -3,18 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-i18n="doc.title.home">VeloFox Dispatch — Fleet dispatch software</title>
+  <title data-i18n="doc.title.home">VeloFox Dispatch — Luxury Chauffeur Service</title>
   <link rel="canonical" href="https://velo-fox-dispatch-software.vercel.app/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VeloFox Dispatch">
-  <meta property="og:title" content="VeloFox Dispatch — Fleet dispatch software">
-  <meta property="og:description" content="Dispatch software for NY &amp; NJ chauffeur fleets: live dispatch, chauffeur manifests, client portals, fleet telemetry, and margin tracking. Project details.">
+  <meta property="og:title" content="VeloFox Dispatch — Luxury Chauffeur Service">
+  <meta property="og:description" content="Chauffeur-driven airport transfers, executive travel, and special occasions across New York and New Jersey. Request a ride in under a minute.">
   <meta property="og:url" content="https://velo-fox-dispatch-software.vercel.app/">
   <meta property="og:image" content="https://velo-fox-dispatch-software.vercel.app/images/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="description" content="Dispatch software for NY &amp; NJ chauffeur fleets: live dispatch, chauffeur manifests, client portals, fleet telemetry, and margin tracking. Project details.">
+  <meta name="description" content="Chauffeur-driven airport transfers, executive travel, and special occasions across New York and New Jersey. Request a ride in under a minute.">
   <meta name="theme-color" content="#0b0b0b">
-  <meta name="robots" content="index, follow">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="https://images.pexels.com/photos/1467591/pexels-photo-1467591.jpeg?auto=compress&cs=tinysrgb&w=1800">
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cormorant-garamond-latin.woff2" crossorigin>
@@ -380,6 +379,27 @@
     }
     /* ---------- stats band ---------- */
 
+    .quote-bar-section { margin-bottom: 44px; }
+    .quote-bar {
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-left: 2px solid var(--accent);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      max-width: 700px;
+    }
+    .quote-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+    .quote-title { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
+    .quote-sub { margin: 6px 0 16px; font-size: 14px; color: var(--muted); max-width: 52ch; }
+    .quote-bar__form { display: grid; gap: 10px; }
+    .quote-bar__form input, .quote-bar__form select {
+      font: inherit; padding: 11px 13px; border: 1px solid var(--line-strong);
+      background: var(--bg); color: var(--text); border-radius: 6px;
+    }
+    .quote-bar__form input:focus, .quote-bar__form select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px rgba(197, 160, 89, 0.35); }
+
     .pricing-section { margin-bottom: 44px; }
     .pricing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .pricing-card {
@@ -409,16 +429,6 @@
     }
     .pricing-card__cta:hover { border-color: var(--accent); color: var(--accent); }
     .pricing-sub { margin: 0 0 22px; font-size: 14px; color: var(--muted); max-width: 60ch; }
-
-    @media (max-width: 1080px) {
-      .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .pricing-card--featured { grid-column: 1 / -1; }
-    }
-
-    @media (max-width: 720px) {
-      .pricing-grid { grid-template-columns: minmax(0, 1fr); }
-      .pricing-card--featured { grid-column: auto; }
-    }
 
     .stats-band {
       border-top: 1px solid var(--line);
@@ -454,19 +464,6 @@
       text-transform: uppercase;
       color: var(--muted);
     }
-
-    .nav-cta {
-      border: 1px solid var(--accent);
-      border-radius: 2px;
-      background: var(--accent);
-      color: var(--accent-ink) !important;
-      padding: 9px 14px !important;
-    }
-
-    .nav-cta::after { display: none !important; }
-
-    .nav-cta:hover,
-    .nav-cta:focus-visible { background: var(--accent-bright); border-color: var(--accent-bright); color: var(--accent-ink) !important; }
 
     /* ---------- testimonials ---------- */
 
@@ -559,15 +556,10 @@
       border: 1px solid var(--line);
       border-radius: var(--radius);
       background: var(--panel);
-      color: inherit;
-      text-decoration: none;
       transition: border-color 0.2s ease;
     }
 
-    .software-shot:hover,
-    .software-shot:focus-visible { border-color: var(--line-strong); }
-
-    .software-shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .software-shot:has(a:hover) { border-color: var(--line-strong); }
 
     .software-shot__frame {
       position: relative;
@@ -589,8 +581,6 @@
 
     a.software-shot__frame:hover img { transform: scale(1.03); }
 
-    .software-shot:hover .software-shot__frame img { transform: scale(1.03); }
-
     .software-shot__view {
       position: absolute;
       right: 12px;
@@ -609,8 +599,8 @@
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
-    .software-shot:hover .software-shot__view,
-    .software-shot:focus-visible .software-shot__view { opacity: 1; transform: none; }
+    .software-shot__frame:hover .software-shot__view,
+    .software-shot__frame:focus-visible .software-shot__view { opacity: 1; transform: none; }
 
     .software-shot--flip .software-shot__frame {
       order: 2;
@@ -620,8 +610,7 @@
 
     .software-shot--flip figcaption { order: 1; }
 
-    .software-shot figcaption,
-    .software-shot__body {
+    .software-shot figcaption {
       display: grid;
       align-content: center;
       gap: 10px;
@@ -645,48 +634,12 @@
       .software-shot__frame { border-right: 0; border-bottom: 1px solid var(--line); }
       .software-shot--flip .software-shot__frame { order: 0; border-left: 0; }
       .software-shot__frame img { min-height: 0; aspect-ratio: 16 / 10; }
-      .software-shot__body { order: 0; padding: 22px; }
-    }
-
-    .project-band {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 22px;
-      margin-top: 18px;
-      padding: 26px;
-      border: 1px solid var(--line-strong);
-      border-left: 2px solid var(--accent);
-      border-radius: var(--radius);
-      background: var(--panel);
-    }
-
-    .project-band h2 { margin: 0 0 8px; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
-    .project-band p { margin: 0; max-width: 62ch; font-size: 13.5px; color: var(--muted); }
-    .project-band .eyebrow { margin-bottom: 6px; }
-    .project-band .btn { justify-self: start; white-space: nowrap; }
-
-    @media (max-width: 720px) {
-      .project-band { grid-template-columns: minmax(0, 1fr); }
+      .software-shot figcaption { order: 0; padding: 22px; }
     }
 
   </style>
   <link rel="stylesheet" href="/premium.css">
   <link rel="stylesheet" href="/a11y.css">
-  <link rel="stylesheet" href="/header.css">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "VeloFox Dispatch",
-    "applicationCategory": "BusinessApplication",
-    "operatingSystem": "Web",
-    "url": "https://velo-fox-dispatch-software.vercel.app/",
-    "description": "Dispatch software for NY & NJ chauffeur fleets: live dispatch, chauffeur manifests, client portals, fleet telemetry, and margin tracking.",
-    "areaServed": ["New York", "New Jersey", "Newark", "Port Authority airports"],
-    "provider": { "@type": "Organization", "name": "VeloFox Dispatch" }
-  }
-  </script>
 </head>
 <body class="page-home">
   <header class="topbar">
@@ -694,41 +647,62 @@
       <div class="mark" aria-hidden="true"><img class="topbar-logo" src="/images/VeloFox.png" alt="VeloFox"></div>
       <div>
         <div class="brand-name">VeloFox Dispatch</div>
-        <div class="brand-sub" data-i18n="brand.sub">Dispatch software for chauffeur fleets</div>
+        <div class="brand-sub" data-i18n="brand.sub">Luxury chauffeur service</div>
       </div>
     </a>
     <div class="topbar-actions">
       <nav class="topbar-nav" aria-label="Primary" data-i18n-aria-label="nav.site">
-        <a class="nav-link" href="#software" data-i18n="nav.platform">The platform</a>
-        <a class="nav-link" href="/pricing.html" data-i18n="nav.pricing">Pricing</a>
-        <a class="nav-link" href="/about.html" data-i18n="nav.about">About us</a>
-        <a class="nav-link" href="/login.html" data-i18n="nav.signin">Sign in</a>
-        <a class="nav-link nav-cta" href="/project.html">Project details</a>
+        <a href="/fleet.html" data-i18n="nav.fleet">The fleet</a>
+        <a href="/about.html" data-i18n="nav.about">About us</a>
+        <a href="/booking.html" data-i18n="nav.reserve">Reserve</a>
+        <a href="/pricing.html" data-i18n="nav.pricing">Pricing</a>
+        <a href="/login.html" data-i18n="nav.signin">Sign in</a>
       </nav>
     </div>
   </header>
 
   <section class="hero-lux" aria-labelledby="hero-heading">
     <div class="hero-lux__inner">
-      <span class="eyebrow" data-i18n="hero.eyebrow">Dispatch software for NY &amp; NJ chauffeur fleets</span>
-      <h1 id="hero-heading" data-i18n-html="hero.title">Run every ride from <em>one board</em></h1>
+      <span class="eyebrow" data-i18n="hero.eyebrow">Luxury chauffeur service · New York &amp; New Jersey</span>
+      <h1 id="hero-heading" data-i18n-html="hero.title">Where timing is <em>everything</em></h1>
       <p class="lead" data-i18n="hero.lead">
-        VeloFox Dispatch is the operations platform for chauffeur and limousine fleets:
-        live dispatch, chauffeur manifests, client portals, fleet telemetry, and
-        margin tracking across the New York and New Jersey metro.
+        Airport transfers, executive travel, and special occasions handled by professional
+        chauffeurs. Request your ride in under a minute and dispatch confirms every detail.
       </p>
       <div class="hero-lux__actions">
-        <a class="btn btn-primary" href="/project.html">
-          <span>Project details</span> <span class="arrow" aria-hidden="true">→</span>
+        <a class="btn btn-primary" href="/booking.html">
+          <span data-i18n="hero.ctaPrimary">Reserve a ride</span> <span class="arrow" aria-hidden="true">→</span>
         </a>
-        <a class="btn" href="#software" data-i18n="hero.ctaSecondary">See the platform</a>
+        <a class="btn" href="/fleet.html" data-i18n="hero.ctaSecondary">View the fleet</a>
       </div>
       <ul class="hero-lux__facts">
         <li><strong>24/7</strong> <span data-i18n="hero.fact.dispatch">Dispatch desk</span></li>
-        <li><strong>EWR · JFK · LGA · TEB</strong> <span data-i18n="hero.fact.airports">Airport workflows</span></li>
+        <li><strong>EWR · JFK · LGA · TEB</strong> <span data-i18n="hero.fact.airports">Airport coverage</span></li>
         <li><strong>1 – 16</strong> <span data-i18n="hero.fact.passengers">Passengers</span></li>
-        <li><strong data-i18n="hero.fact.chauffeurStrong">4 classes</strong> <span data-i18n="hero.fact.chauffeur">Sedan to stretch limousine</span></li>
+        <li><strong data-i18n="hero.fact.chauffeurStrong">chauffeur-driven</strong> <span data-i18n="hero.fact.chauffeur">Sedan to limousine</span></li>
       </ul>
+    </div>
+  </section>
+
+
+
+  <section class="quote-bar-section" aria-labelledby="quote-heading">
+    <div class="quote-bar">
+      <span class="quote-eyebrow">Quick quote, no login needed</span>
+      <h2 class="quote-title" id="quote-heading">Where are you headed?</h2>
+      <p class="quote-sub">Pickup, drop-off and time. We prefill your booking form with the route.</p>
+      <form class="quote-bar__form" action="/booking.html" method="get">
+        <input name="pickup" type="text" placeholder="Pickup address" required aria-label="Pickup address">
+        <input name="dropoff" type="text" placeholder="Drop-off address" required aria-label="Drop-off address">
+        <input name="pickupDateTime" type="datetime-local" required aria-label="Pickup date and time">
+        <select name="vehicle" aria-label="Vehicle class">
+          <option value="sedan">Sedan, up to 3 passengers</option>
+          <option value="suv" selected>SUV, up to 6 passengers</option>
+          <option value="sprinter">Sprinter, up to 15 passengers</option>
+          <option value="limousine">Stretch limousine, up to 16 passengers</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Get a quote →</button>
+      </form>
     </div>
   </section>
 
@@ -745,7 +719,7 @@
         </div>
         <div class="stat reveal" style="--i: 2">
           <span class="stat__value"><span class="stat__count" data-count="14">14</span><span class="stat__suffix">min</span></span>
-          <span class="stat__label" data-i18n="stats.time">Median dispatch confirmation</span>
+          <span class="stat__label" data-i18n="stats.time">Median booking time</span>
         </div>
         <div class="stat reveal" style="--i: 3">
           <span class="stat__value"><span class="stat__count" data-count="2100">2,100</span><span class="stat__suffix">+</span></span>
@@ -758,7 +732,7 @@
       <div class="system-info__head">
         <span class="eyebrow" data-i18n="system.eyebrow">The dispatch system</span>
         <h2 id="system-info-heading" data-i18n="system.title">Every ride, end to end</h2>
-        <p data-i18n="system.lead">VeloFox Dispatch connects your clients, chauffeurs, and dispatch desk in one system: instant quotes, live bookings, GPS tracking, driver manifests, and trip accounting — built for the New York and New Jersey metro and the Port Authority airports.</p>
+        <p data-i18n="system.lead">VeloFox Dispatch is the logistics platform that connects clients with a chauffeur network: instant quotes, live bookings, GPS tracking, automated payments, and chauffeur settlement — built for the port of New York and New Jersey.</p>
       </div>
       <div class="system-info__grid">
         <div class="system-info__card">
@@ -783,8 +757,8 @@
         </div>
         <div class="system-info__card">
           <span class="system-info__num">05</span>
-          <h3 data-i18n="system.5.title">Trip accounting</h3>
-          <p data-i18n="system.5.desc">Fare tracking, gratuities, wait-time notes, and per-driver settlement figures, exportable for month-end reconciliation.</p>
+          <h3 data-i18n="system.5.title">Payments and accounting</h3>
+          <p data-i18n="system.5.desc">Card vaulting, automatic wait-time and surcharge calculation, gratuities, and PDF itemized receipts.</p>
         </div>
         <div class="system-info__card">
           <span class="system-info__num">06</span>
@@ -796,14 +770,14 @@
 
     <section class="testimonials" aria-labelledby="testimonials-heading">
       <div class="section-head reveal">
-        <span class="eyebrow" data-i18n="testimonials.eyebrow">Client experience</span>
+        <span class="eyebrow" data-i18n="testimonials.eyebrow">Guest book</span>
         <h2 id="testimonials-heading" data-i18n="testimonials.title">From the back seat</h2>
       </div>
 
       <div class="testimonial-grid">
         <figure class="testimonial reveal" data-spotlight style="--i: 0">
           <blockquote>
-            <p data-i18n="testimonials.q1">“Our chauffeur was staged at Newark arrivals before our 6:40 AM flight even reached the gate. He had the stroller and both suitcases loaded in under a minute.”</p>
+            <p data-i18n="testimonials.q1">“Picked up our family at Newark before the stroller even cleared the trunk. Silent, leather-trimmed, and waiting before our 6:40 AM flight taxied.”</p>
           </blockquote>
           <figcaption>
             <span class="testimonial__name">Sarah Mitchell</span>
@@ -833,58 +807,49 @@
       </div>
     </section>
 
-    <section class="software-preview" id="software" aria-labelledby="software-heading">
+    <section class="software-preview" aria-labelledby="software-heading">
       <div class="section-head reveal">
         <span class="eyebrow" data-i18n="software.eyebrow">Inside the platform</span>
-        <h2 id="software-heading" data-i18n="software.title">One system, three portals</h2>
-        <p class="software-preview__intro" data-i18n="software.lead">The dispatch desk, the chauffeur manifest, and the client trip portal share one live trip record. Each card opens its sign-in screen.</p>
+        <h2 id="software-heading" data-i18n="software.title">Built for the people moving every ride</h2>
+        <p class="software-preview__intro" data-i18n="software.lead">A look at the tools behind the service — from live dispatch and fleet telemetry to the chauffeur manifest and the client trip portal.</p>
       </div>
 
       <div class="software-grid">
-        <a class="software-shot reveal" href="/dashboard.html" style="--i: 0" data-i18n-aria-label="software.1.aria" aria-label="Open the dispatcher sign-in">
-          <div class="software-shot__frame">
+        <figure class="software-shot reveal" style="--i: 0">
+          <a class="software-shot__frame" href="/dashboard.html" data-i18n-aria-label="software.1.aria" aria-label="Open the dispatcher dashboard">
             <img src="/assets/screenshots/dispatcher-dashboard.webp" data-i18n-alt="software.1.alt" alt="VeloFox dispatcher dashboard with live booking totals and a fleet telemetry map" width="1200" height="750" loading="lazy" decoding="async">
-            <span class="software-shot__view" data-i18n="software.view">Operator sign-in →</span>
-          </div>
-          <div class="software-shot__body">
+            <span class="software-shot__view" data-i18n="software.view">Open portal →</span>
+          </a>
+          <figcaption>
             <span class="software-shot__num" data-i18n="software.1.num">01 · Dispatch</span>
             <h3 data-i18n="software.1.title">Command dashboard</h3>
             <p data-i18n="software.1.desc">Live booking status, fleet GPS, and assignment tools in one command view.</p>
-          </div>
-        </a>
+          </figcaption>
+        </figure>
 
-        <a class="software-shot software-shot--flip reveal" href="/driver.html" style="--i: 1" data-i18n-aria-label="software.2.aria" aria-label="Open the chauffeur sign-in">
-          <div class="software-shot__frame">
+        <figure class="software-shot software-shot--flip reveal" style="--i: 1">
+          <a class="software-shot__frame" href="/driver.html" data-i18n-aria-label="software.2.aria" aria-label="Open the chauffeur portal">
             <img src="/assets/screenshots/chauffeur-portal.webp" data-i18n-alt="software.2.alt" alt="VeloFox chauffeur portal showing an active trip manifest with pickup and drop-off details" width="1200" height="750" loading="lazy" decoding="async">
-            <span class="software-shot__view" data-i18n="software.viewDriver">Driver sign-in →</span>
-          </div>
-          <div class="software-shot__body">
+            <span class="software-shot__view" data-i18n="software.view">Open portal →</span>
+          </a>
+          <figcaption>
             <span class="software-shot__num" data-i18n="software.2.num">02 · Chauffeur</span>
             <h3 data-i18n="software.2.title">Driver manifest</h3>
             <p data-i18n="software.2.desc">Assigned trips, pickup details, and status updates synced straight to dispatch.</p>
-          </div>
-        </a>
+          </figcaption>
+        </figure>
 
-        <a class="software-shot reveal" href="/client.html" style="--i: 2" data-i18n-aria-label="software.3.aria" aria-label="Open the client sign-in">
-          <div class="software-shot__frame">
+        <figure class="software-shot reveal" style="--i: 2">
+          <a class="software-shot__frame" href="/client.html" data-i18n-aria-label="software.3.aria" aria-label="Open the client portal">
             <img src="/assets/screenshots/client-portal.webp" data-i18n-alt="software.3.alt" alt="VeloFox client portal listing recent trips with vehicles, drivers, and route details" width="1200" height="750" loading="lazy" decoding="async">
-            <span class="software-shot__view" data-i18n="software.viewClient">Client sign-in →</span>
-          </div>
-          <div class="software-shot__body">
+            <span class="software-shot__view" data-i18n="software.view">Open portal →</span>
+          </a>
+          <figcaption>
             <span class="software-shot__num" data-i18n="software.3.num">03 · Client</span>
             <h3 data-i18n="software.3.title">Trip portal</h3>
-            <p data-i18n="software.3.desc">Self-service ride history, receipts, and feedback, no phone call needed.</p>
-          </div>
-        </a>
-      </div>
-
-      <div class="project-band" id="project">
-        <div>
-          <span class="eyebrow" data-i18n="project.eyebrow">Project</span>
-          <h2 data-i18n="project.title">Reservation intake disabled</h2>
-          <p data-i18n="project.lead">No personal, trip, contact, location, flight, vehicle, payment, or reservation data is requested. No new sample data has been added.</p>
-        </div>
-        <a class="btn btn-primary" href="/project.html" data-i18n="project.cta">Project details</a>
+            <p data-i18n="software.3.desc">Self-service ride history, receipts, and feedback — no phone call needed.</p>
+          </figcaption>
+        </figure>
       </div>
     </section>
 
@@ -898,67 +863,55 @@
       <div class="pricing-card">
         <span class="pricing-card__num">01</span>
         <h3 class="pricing-card__name">Dispatcher</h3>
-        <p class="pricing-card__price">Per completed ride</p>
+        <p class="pricing-card__price">Pay per completed ride</p>
         <ul class="pricing-card__features">
           <li>Live dispatch board</li>
           <li>Bookings from web &amp; API</li>
           <li>Basic reporting</li>
         </ul>
-        <a class="pricing-card__cta" href="/project.html">Project details</a>
+        <a class="pricing-card__cta" href="/booking.html">Book your first ride</a>
       </div>
       <div class="pricing-card pricing-card--featured">
         <span class="pricing-card__num">02</span>
         <h3 class="pricing-card__name">Pro</h3>
-        <p class="pricing-card__price">Flat monthly rate, unlimited bookings</p>
+        <p class="pricing-card__price">Free trial for a month, and pay as you go</p>
         <ul class="pricing-card__features">
           <li>Unlimited bookings</li>
           <li>Priority dispatch &amp; driver sign-on</li>
           <li>Phone &amp; email support</li>
           <li>Advanced fleet filters</li>
         </ul>
-        <a class="pricing-card__cta" href="/project.html">Project details</a>
+        <a class="pricing-card__cta" href="/login.html">Start your trial</a>
       </div>
       <div class="pricing-card">
         <span class="pricing-card__num">03</span>
         <h3 class="pricing-card__name">Enterprise</h3>
-        <p class="pricing-card__price">Custom contract, integrations &amp; SLAs</p>
+        <p class="pricing-card__price">Custom, with fleet integrations &amp; SLAs</p>
         <ul class="pricing-card__features">
           <li>Dedicated account manager</li>
           <li>Integrations (SSO, calendars, APIs)</li>
           <li>SLAs, training &amp; data export</li>
         </ul>
-        <a class="pricing-card__cta" href="/project.html">Project details</a>
+        <a class="pricing-card__cta" href="/booking.html">Talk to dispatch</a>
       </div>
     </div>
   </section>
-
-  </main>
 
     <footer class="site-footer">
       <div class="site-footer__brand">
         <img class="topbar-logo" src="/images/VeloFox.png" alt="VeloFox">
         <span>
           <span class="site-footer__name">VeloFox Dispatch</span>
-          <span class="site-footer__sub" data-i18n="brand.sub">Dispatch software for chauffeur fleets</span>
+          <span class="site-footer__sub" data-i18n="brand.sub">Luxury chauffeur service</span>
         </span>
       </div>
 
       <nav class="site-footer__links" aria-label="Footer">
-        <a href="/#software" data-i18n="nav.platform">The platform</a>
-        <a href="/pricing.html" data-i18n="nav.pricing">Pricing</a>
-        <a href="/project.html" data-i18n="footer.project">Project details</a>
-        <a href="/client.html" data-i18n="footer.client">Client portal</a>
+        <a href="/booking.html" data-i18n="footer.reserve">Reserve</a>
+        <a href="/fleet.html" data-i18n="nav.fleet">The fleet</a>
+        <a href="/about.html" data-i18n="nav.about">About us</a>
         <a href="/dashboard.html" data-i18n="footer.dispatch">Dispatch</a>
         <a href="/driver.html" data-i18n="footer.portal">Chauffeur portal</a>
-      </nav>
-
-      <nav class="site-footer__links" aria-label="Legal and company">
-        <a href="/about.html" data-i18n="nav.about">About us</a>
-        <a href="/contact.html" data-i18n="footer.contact">Contact</a><span>·</span>
-    <a href="/project.html">Project details</a>
-        <a href="/legal.html#terms" data-i18n="legal.terms">Terms</a>
-        <a href="/legal.html#privacy" data-i18n="legal.privacy">Privacy</a>
-        <a href="/legal.html#cancellation" data-i18n="legal.cancellation">Cancellation policy</a>
       </nav>
 
       <div class="site-footer__meta">
@@ -966,6 +919,8 @@
         <span data-i18n="footer.copyright">© 2026 VeloFox Dispatch</span>
       </div>
     </footer>
+  
+</main>
 
   <script src="/js/premium.js"></script>
   <script src="/js/i18n.js"></script>
