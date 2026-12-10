@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0b">
+  <title>VeloFox Dispatch — Request a demo</title>
+  <link rel="canonical" href="https://velo-fox-dispatch-software.vercel.app/contact.html">
+  <meta name="description" content="Request a VeloFox Dispatch demo for your chauffeur or limousine fleet. Tell us your fleet size and how you dispatch today.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VeloFox Dispatch">
+  <meta property="og:title" content="VeloFox Dispatch — Request a demo">
+  <meta property="og:description" content="Request a VeloFox Dispatch demo for your chauffeur or limousine fleet.">
+  <meta property="og:url" content="https://velo-fox-dispatch-software.vercel.app/contact.html">
+  <meta property="og:image" content="https://velo-fox-dispatch-software.vercel.app/images/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/a11y.css">
+  <script src="/js/theme.js"></script>
+  <style>
+    :root { color-scheme: dark; --bg: #0b0b0b; --bg-soft: #0f0f0f; --panel: #141414; --line: #232323; --line-strong: #33302a; --text: #f4f1ea; --muted: #9b968c; --accent: #c5a059; --accent-bright: #d9bd83; --accent-ink: #0b0b0b; --radius: 4px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px clamp(16px, 3.4vw, 44px); border-bottom: 1px solid var(--line); background: rgba(11, 11, 11, 0.9); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 20; }
+    .brand { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; }
+    .mark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 2px; border: 1px solid var(--accent); color: var(--accent); font-weight: 600; font-size: 15px; letter-spacing: 0.06em; }
+    .brand-name { font-size: 15px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
+    .brand-sub { margin-top: 2px; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .topbar-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: flex-end; }
+    .nav-link { font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); text-decoration: none; padding-bottom: 2px; border-bottom: 1px solid transparent; }
+    .nav-link:hover, .nav-link[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+    main { max-width: 1000px; margin: 0 auto; padding: clamp(28px, 4vw, 56px) clamp(16px, 3.4vw, 44px) 80px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+    .eyebrow { display: block; margin-bottom: 8px; font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+    h1 { margin: 0 0 14px; font-size: clamp(28px, 4vw, 42px); font-weight: 500; line-height: 1.12; letter-spacing: -0.02em; }
+    .lead { margin: 0 0 22px; color: var(--muted); max-width: 44ch; }
+    .points { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+    .points li { padding-left: 18px; position: relative; color: var(--muted); font-size: 13.5px; }
+    .points li::before { content: "—"; position: absolute; left: 0; color: var(--accent); }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(20px, 3vw, 30px); }
+    form { display: grid; gap: 14px; }
+    .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    label { display: block; margin-bottom: 6px; font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+    input, select, textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--bg-soft); color: var(--text); font: inherit; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    textarea { min-height: 96px; resize: vertical; }
+    .hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+    button { appearance: none; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 600; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; padding: 12px 18px; border-radius: 2px; cursor: pointer; }
+    button:hover { background: var(--accent-bright); border-color: var(--accent-bright); }
+    button:disabled { opacity: 0.6; cursor: progress; }
+    .banner { margin-bottom: 14px; padding: 12px 14px; border-radius: 2px; border: 1px solid var(--line-strong); font-size: 13px; }
+    .banner.success { border-color: #2f6b47; background: rgba(47, 107, 71, 0.12); }
+    .banner.error { border-color: #7a3a3a; background: rgba(122, 58, 58, 0.12); }
+    .banner[hidden] { display: none; }
+    .footer { max-width: 1000px; margin: 0 auto; padding: 22px clamp(16px, 3.4vw, 44px) 40px; border-top: 1px solid var(--line); display: flex; gap: 18px; flex-wrap: wrap; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+    .footer a { color: var(--muted); text-decoration: none; }
+    .footer a:hover { color: var(--accent); }
+    @media (max-width: 820px) { main { grid-template-columns: minmax(0, 1fr); } .row { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+  <link rel="stylesheet" href="/header.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" title="VeloFox Dispatch home">
+      <div class="mark" aria-hidden="true"><img class="topbar-logo" src="/images/VeloFox.png" alt="" style="width:100%;height:100%;object-fit:contain;"></div>
+      <div>
+        <div class="brand-name">VeloFox Dispatch</div>
+        <div class="brand-sub">Dispatch software for chauffeur fleets</div>
+      </div>
+    </a>
+    <div class="topbar-actions">
+      <nav class="topbar-nav" aria-label="Primary" data-i18n-aria-label="nav.site">
+        <a class="nav-link" href="/#software" data-i18n="nav.platform">The platform</a>
+        <a class="nav-link" href="/pricing.html" data-i18n="nav.pricing">Pricing</a>
+        <a class="nav-link" href="/#demo" data-i18n="nav.demo">Demo</a>
+        <a class="nav-link" href="/about.html" data-i18n="nav.about">About us</a>
+        <a class="nav-link" href="/login.html" data-i18n="nav.signin">Sign in</a>
+        <a class="nav-link nav-cta" href="/contact.html" aria-current="page" data-i18n="nav.demoCta">Request a demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="contact-heading">
+      <span class="eyebrow">Operator enquiries</span>
+      <h1 id="contact-heading">See VeloFox on your own fleet.</h1>
+      <p class="lead">Tell us how you dispatch today. We will walk through the board, the chauffeur manifest, and the client portal using your routes and vehicle classes.</p>
+      <ul class="points">
+        <li>A 30-minute screen share with a dispatcher, not a sales script.</li>
+        <li>Setup covers your fleet, drivers, tariff table, and airport workflows.</li>
+        <li>Your data stays yours: export runs, drivers, and trips at any time.</li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="form-heading">
+      <h2 id="form-heading" style="margin:0 0 6px;font-size:18px;font-weight:500;">Request a demo</h2>
+      <p class="hint" style="margin:0 0 16px;">We reply within one business day. No card required.</p>
+      <div id="banner" class="banner" role="status" aria-live="polite" hidden></div>
+      <form id="lead-form" novalidate>
+        <div class="row">
+          <div>
+            <label for="name">Your name</label>
+            <input id="name" name="name" type="text" maxlength="120" autocomplete="name" required>
+          </div>
+          <div>
+            <label for="email">Work email</label>
+            <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="company">Company</label>
+            <input id="company" name="company" type="text" maxlength="160" autocomplete="organization">
+          </div>
+          <div>
+            <label for="fleetSize">Fleet size</label>
+            <input id="fleetSize" name="fleetSize" type="number" min="1" max="500" step="1" inputmode="numeric" placeholder="e.g. 12">
+          </div>
+        </div>
+        <div>
+          <label for="plan">Plan of interest</label>
+          <select id="plan" name="plan">
+            <option value="">Not sure yet</option>
+            <option value="dispatcher">Dispatcher — per ride</option>
+            <option value="pro">Pro — flat monthly</option>
+            <option value="enterprise">Enterprise — custom</option>
+          </select>
+        </div>
+        <div>
+          <label for="message">How do you dispatch today?</label>
+          <textarea id="message" name="message" maxlength="2000" placeholder="Tools you use, airports you cover, peak hours, anything that breaks today."></textarea>
+        </div>
+        <button id="submit-btn" type="submit">Request a demo</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a href="/">Home</a><span>·</span>
+    <a href="/pricing.html">Pricing</a><span>·</span>
+    <a href="/booking.html">Demo booking</a><span>·</span>
+    <a href="/legal.html#terms">Terms</a><span>·</span>
+    <a href="/legal.html#privacy">Privacy</a><span>·</span>
+    <span>© 2026 VeloFox Dispatch</span>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+      const form = document.getElementById('lead-form');
+      const banner = document.getElementById('banner');
+      const submitBtn = document.getElementById('submit-btn');
+      const params = new URLSearchParams(window.location.search);
+      const planFromUrl = params.get('plan');
+      if (planFromUrl) {
+        const select = document.getElementById('plan');
+        if ([...select.options].some((option) => option.value === planFromUrl)) select.value = planFromUrl;
+      }
+
+      function show(kind, message) {
+        banner.hidden = false;
+        banner.className = `banner ${kind}`;
+        banner.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+        banner.textContent = message;
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(form).entries());
+        const errors = [];
+        if (!String(data.name || '').trim()) errors.push('Your name is required.');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(data.email || '').trim())) errors.push('Enter a valid work email.');
+        if (errors.length > 0) return show('error', errors.join(' '));
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending…';
+        try {
+          const response = await fetch('/api/leads', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: data.name,
+              email: data.email,
+              company: data.company || null,
+              fleetSize: data.fleetSize ? Number(data.fleetSize) : null,
+              plan: data.plan || null,
+              message: data.message || null,
+            }),
+          });
+          const payload = await response.json().catch(() => null);
+          if (!response.ok) {
+            const details = payload && Array.isArray(payload.details) ? payload.details : [];
+            show('error', details.join(' ') || (payload && payload.error) || `Request failed (HTTP ${response.status}).`);
+            return;
+          }
+          form.reset();
+          show('success', 'Thank you. Your demo request is in. We reply within one business day.');
+        } catch {
+          show('error', 'We could not reach the server. Check your connection and try again.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Request a demo';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
