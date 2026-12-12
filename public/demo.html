@@ -52,6 +52,13 @@
     .banner.success { border-color: #2f6b47; background: rgba(47, 107, 71, 0.12); }
     .banner.error { border-color: #7a3a3a; background: rgba(122, 58, 58, 0.12); }
     .banner[hidden] { display: none; }
+    .tier-summary { margin-top: 26px; padding: 18px 20px; border: 1px solid var(--line-strong); border-top: 2px solid var(--accent); border-radius: var(--radius); background: var(--panel); }
+    .tier-summary[hidden] { display: none; }
+    .tier-summary h2 { margin: 0 0 2px; font-size: 16px; font-weight: 600; }
+    .tier-summary .tier-price { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--accent-bright); }
+    .tier-summary ul { margin: 0 0 12px; padding-left: 18px; color: var(--muted); font-size: 13px; }
+    .tier-summary a { color: var(--accent); font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; }
+    .tier-summary a:hover { color: var(--accent-bright); }
     .footer { max-width: 1000px; margin: 0 auto; padding: 22px clamp(16px, 3.4vw, 44px) 40px; border-top: 1px solid var(--line); display: flex; gap: 18px; flex-wrap: wrap; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
     .footer a { color: var(--muted); text-decoration: none; }
     .footer a:hover { color: var(--accent); }
@@ -90,6 +97,12 @@
         <li>Setup covers your fleet, drivers, tariff table, and airport workflows.</li>
         <li>Your data stays yours: export runs, drivers, and trips at any time.</li>
       </ul>
+      <div id="tier-summary" class="tier-summary" hidden aria-live="polite">
+        <h2 id="tier-name"></h2>
+        <p class="tier-price" id="tier-price"></p>
+        <ul id="tier-features"></ul>
+        <a href="/pricing.html">Compare all tiers →</a>
+      </div>
     </section>
 
     <section class="panel" aria-labelledby="form-heading">
@@ -121,9 +134,9 @@
           <label for="plan">Plan of interest</label>
           <select id="plan" name="plan">
             <option value="">Not sure yet</option>
-            <option value="dispatcher">Dispatcher — per ride</option>
-            <option value="pro">Pro — flat monthly</option>
-            <option value="enterprise">Enterprise — custom</option>
+            <option value="dispatcher">Dispatcher — pay per completed ride</option>
+            <option value="pro">Pro — free trial month, pay as you go</option>
+            <option value="enterprise">Enterprise — custom, with integrations &amp; SLAs</option>
           </select>
         </div>
         <div class="row">
@@ -162,12 +175,53 @@
       const form = document.getElementById('lead-form');
       const banner = document.getElementById('banner');
       const submitBtn = document.getElementById('submit-btn');
+      // Tier copy mirrors the pricing cards on pricing.html and index.html.
+      const TIERS = {
+        dispatcher: {
+          name: 'Dispatcher',
+          price: 'Pay per completed ride',
+          features: ['Live dispatch board', 'Bookings from web & API', 'Basic reporting'],
+        },
+        pro: {
+          name: 'Pro',
+          price: 'Free trial for a month, and pay as you go',
+          features: ['Unlimited bookings', 'Priority dispatch & driver sign-on', 'Phone & email support', 'Advanced fleet filters'],
+        },
+        enterprise: {
+          name: 'Enterprise',
+          price: 'Custom, with fleet integrations & SLAs',
+          features: ['Dedicated account manager', 'Integrations (SSO, calendars, APIs)', 'SLAs, training & data export'],
+        },
+      };
+      const planSelect = document.getElementById('plan');
+      const tierSummary = document.getElementById('tier-summary');
+      const tierName = document.getElementById('tier-name');
+      const tierPrice = document.getElementById('tier-price');
+      const tierFeatures = document.getElementById('tier-features');
+
+      function syncTier() {
+        const tier = TIERS[planSelect.value];
+        tierSummary.hidden = !tier;
+        if (tier) {
+          tierName.textContent = `${tier.name} demo`;
+          tierPrice.textContent = tier.price;
+          tierFeatures.replaceChildren(...tier.features.map((feature) => {
+            const li = document.createElement('li');
+            li.textContent = feature;
+            return li;
+          }));
+        }
+        const url = new URL(window.location.href);
+        if (planSelect.value) url.searchParams.set('plan', planSelect.value);
+        else url.searchParams.delete('plan');
+        window.history.replaceState({}, '', url);
+      }
+
       const params = new URLSearchParams(window.location.search);
       const planFromUrl = params.get('plan');
-      if (planFromUrl) {
-        const select = document.getElementById('plan');
-        if ([...select.options].some((option) => option.value === planFromUrl)) select.value = planFromUrl;
-      }
+      if (planFromUrl && TIERS[planFromUrl]) planSelect.value = planFromUrl;
+      planSelect.addEventListener('change', syncTier);
+      syncTier();
 
       function show(kind, message) {
         banner.hidden = false;
@@ -212,6 +266,7 @@
             return;
           }
           form.reset();
+          syncTier();
           show('success', 'Thank you. Your demo is booked in. We reply within one business day to confirm your time.');
         } catch {
           show('error', 'We could not reach the server. Check your connection and try again.');
