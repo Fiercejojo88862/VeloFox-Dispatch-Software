@@ -436,6 +436,70 @@ async function sendEmail(to, subject, text) {
   }
 }
 
+const LEAD_PLANS = ['dispatcher', 'pro', 'enterprise'];
+const LEAD_SOURCES = ['demo', 'contact'];
+
+function validateLead(body) {
+  if (!isPlainObject(body)) return { errors: ['Request body must be a JSON object.'], value: null };
+  const errors = [];
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const email = normalizeEmail(body.email);
+  const company = typeof body.company === 'string' ? body.company.trim() : '';
+  const message = typeof body.message === 'string' ? body.message.trim() : '';
+  const plan = typeof body.plan === 'string' ? body.plan.trim().toLowerCase() : '';
+  const source = typeof body.source === 'string' ? body.source.trim().toLowerCase() : 'demo';
+  const fleetSize = body.fleetSize == null || body.fleetSize === '' ? null : Number(body.fleetSize);
+
+  if (!isNonEmptyString(name, 120)) errors.push('Name is required and must not exceed 120 characters.');
+  else errors.push(...textFilter.checkPersonName(name, 'Name').errors);
+  if (!isNonEmptyString(email, 254) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push('A valid email address is required.');
+  if (company && company.length > 160) errors.push('Company must not exceed 160 characters.');
+  if (message && message.length > 2000) errors.push('Message must not exceed 2000 characters.');
+  if (company) errors.push(...textFilter.checkFreeText(company, 'Company').errors);
+  if (message) errors.push(...textFilter.checkFreeText(message, 'Message').errors);
+  if (plan && !LEAD_PLANS.includes(plan)) errors.push('plan is not recognised.');
+  if (!LEAD_SOURCES.includes(source)) errors.push('source is not recognised.');
+  if (fleetSize !== null && (!Number.isInteger(fleetSize) || fleetSize < 1 || fleetSize > 500)) {
+    errors.push('fleetSize must be a whole number between 1 and 500.');
+  }
+
+  let preferredAt = null;
+  if (body.preferredAt != null && body.preferredAt !== '') {
+    const parsed = Date.parse(body.preferredAt);
+    if (Number.isNaN(parsed)) errors.push('preferredAt must be a valid date/time.');
+    else if (parsed < Date.now() - 60 * 60 * 1000) errors.push('preferredAt must not be in the past.');
+    else if (parsed > Date.now() + 90 * 24 * 60 * 60 * 1000) errors.push('preferredAt must be within the next 90 days.');
+    else preferredAt = new Date(parsed).toISOString();
+  }
+
+  if (errors.length > 0) return { errors, value: null };
+  return {
+    errors,
+    value: { name, email, company: company || null, fleetSize, plan: plan || null, preferredAt, source, message: message || null },
+  };
+}
+
+const LEAD_NOTIFICATION_TO = process.env.LEADS_EMAIL || process.env.MAIL_FROM;
+
+async function sendLeadEmail(lead) {
+  const to = LEAD_NOTIFICATION_TO;
+  if (!to) return;
+  const lines = [
+    'New demo booking from the VeloFox site.',
+    '',
+    `Name: ${lead.name}`,
+    `Email: ${lead.email}`,
+    `Company: ${lead.company || '—'}`,
+    `Fleet size: ${lead.fleetSize == null ? '—' : lead.fleetSize}`,
+    `Plan: ${lead.plan || '—'}`,
+    `Preferred time: ${lead.preferredAt ? new Date(lead.preferredAt).toLocaleString() : '—'}`,
+    '',
+    'Message:',
+    lead.message || '—',
+  ];
+  await sendEmail(to, `Demo booking — ${lead.company || lead.name}`, lines.join('\n'));
+}
+
 async function sendDriverJobEmail(booking) {
   if (!booking.driverId) return;
   const email = await repo.getDriverEmail(booking.driverId);
@@ -2145,6 +2209,28 @@ app.post('/api/bookings', async (req, res) => {
   res.status(201).json(booking);
 });
 
+// Public demo booking (/demo.html, and the contact page form). Persists to
+// sales_leads and notifies LEADS_EMAIL / MAIL_FROM when mail is configured.
+app.post('/api/leads', async (req, res) => {
+  const throttleKey = `lead:${req.ip || 'local'}`;
+  if (isAuthRateLimited(throttleKey)) {
+    return res.status(429).json({ error: 'Too many requests. Try again in a few minutes.' });
+  }
+  recordAuthFailure(throttleKey);
+
+  const { errors, value } = validateLead(req.body);
+  if (errors.length > 0) return res.status(400).json({ error: 'Validation failed.', details: errors });
+
+  let saved = null;
+  try {
+    saved = await repo.insertLead(value);
+  } catch (error) {
+    console.error('[leads] could not persist lead:', error.message);
+  }
+  await sendLeadEmail(value);
+  res.status(201).json({ received: true, id: saved?.id || null });
+});
+
 // Dispatcher review gate: no pending ride is dispatched until it has been
 // explicitly accepted. Rejecting closes the ride as a suspected fake request.
 app.post('/api/bookings/:id/verification', requireApiRole('dispatcher'), async (req, res) => {
@@ -2469,6 +2555,7 @@ module.exports.testables = {
   validateAccountPayload,
   verifyPassword,
   validateBooking,
+  validateLead,
   validateDriverLocation,
   verifyDriverAccessCode,
 };

@@ -504,4 +504,20 @@ CREATE TRIGGER bookings_set_updated_at
     FOR EACH ROW
     EXECUTE FUNCTION set_updated_at();
 
+-- Operator demo bookings from the public site (/demo.html and /contact.html).
+CREATE TABLE IF NOT EXISTS sales_leads (
+    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    name        varchar(120) NOT NULL,
+    email       varchar(254) NOT NULL,
+    company     varchar(160),
+    fleet_size  smallint,
+    plan        varchar(20),
+    preferred_at timestamptz,
+    source      varchar(20) NOT NULL DEFAULT 'demo',
+    message     varchar(2000),
+    created_at  timestamptz NOT NULL DEFAULT now()
+);
+
+COMMENT ON TABLE sales_leads IS 'Operator demo and pricing enquiries submitted from the public site.';
+
 COMMIT;

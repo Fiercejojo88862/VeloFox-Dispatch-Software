@@ -72,10 +72,10 @@
       <nav class="topbar-nav" aria-label="Primary" data-i18n-aria-label="nav.site">
         <a class="nav-link" href="/#software" data-i18n="nav.platform">The platform</a>
         <a class="nav-link" href="/pricing.html" data-i18n="nav.pricing">Pricing</a>
-        <a class="nav-link" href="/#demo" data-i18n="nav.demo">Demo</a>
+        <a class="nav-link" href="/demo.html" data-i18n="nav.demo">Demo</a>
         <a class="nav-link" href="/about.html" data-i18n="nav.about">About us</a>
         <a class="nav-link" href="/login.html" data-i18n="nav.signin">Sign in</a>
-        <a class="nav-link nav-cta" href="/contact.html" aria-current="page" data-i18n="nav.demoCta">Request a demo</a>
+        <a class="nav-link nav-cta" href="/demo.html" data-i18n="nav.demoCta">Book a demo</a>
       </nav>
     </div>
   </header>
@@ -138,7 +138,8 @@
   <footer class="footer">
     <a href="/">Home</a><span>·</span>
     <a href="/pricing.html">Pricing</a><span>·</span>
-    <a href="/booking.html">Demo booking</a><span>·</span>
+    <a href="/booking.html">Reserve a ride</a><span>·</span>
+    <a href="/demo.html">Book a demo</a><span>·</span>
     <a href="/legal.html#terms">Terms</a><span>·</span>
     <a href="/legal.html#privacy">Privacy</a><span>·</span>
     <span>© 2026 VeloFox Dispatch</span>
@@ -184,6 +185,7 @@
               company: data.company || null,
               fleetSize: data.fleetSize ? Number(data.fleetSize) : null,
               plan: data.plan || null,
+              source: 'contact',
               message: data.message || null,
             }),
           });
